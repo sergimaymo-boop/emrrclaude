@@ -13,11 +13,14 @@ name: Market Pulse Telegram
 #   - 5 reintentos para errores transitorios (red/timeout) con backoff
 #   - Timeout más largo (90s) para dar margen a las APIs de indicadores
 #   - Tercera oleada a las 16:00 UTC como último recurso
+#
+# ⚠️ 15-dic-2026: oleadas programadas DESACTIVADAS. Eran redundantes con el cron de
+# Vercel (vercel.json, 14:00 y 16:00 UTC, mismo endpoint y dedupe diario), GitHub las
+# disparaba con horas de retraso (p. ej. la de las 14:00 llegaba a las 07:00-11:00 del
+# día siguiente) y desde el 19-jun fallaban todas por TELEGRAM_BOT_TOKEN inválido
+# (Telegram responde 401 Unauthorized), mandando un email de fallo en cada run.
+# Queda solo el disparo manual (workflow_dispatch) para pruebas.
 on:
-  schedule:
-    - cron: '0 14 * * 1-5'   # Oleada 1: 14:00 UTC lun-vie
-    - cron: '30 14 * * 1-5'  # Oleada 2: 14:30 UTC lun-vie
-    - cron: '0 16 * * 1-5'   # Oleada 3: 16:00 UTC lun-vie (último recurso)
   workflow_dispatch:
     inputs:
       force:
