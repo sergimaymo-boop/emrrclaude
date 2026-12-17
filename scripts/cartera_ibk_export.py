@@ -32,6 +32,8 @@ import math
 import os
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
@@ -107,10 +109,22 @@ def log(msg):
         f.write(line + "\n")
 
 
-def fetch_json(url, timeout=25):
+def fetch_json(url, timeout=25, intentos=3):
+    # Reintentos ante cortes de red (17-dic-2026): al despertar el Mac, el DNS/TLS falla
+    # unos segundos ("nodename nor servname", "handshake timed out") y antes se perdía el
+    # informe entero. Un error HTTP 4xx es definitivo y no se reintenta.
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (CarteraIBK/2.0)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read().decode("utf-8"))
+    for i in range(1, intentos + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code < 500 or i == intentos:
+                raise
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if i == intentos:
+                raise
+        time.sleep(3 * i)
 
 
 def load_state():
@@ -790,7 +804,20 @@ def main():
         motivo, motivo_largo = "REVISIÓN", f"Revisión trimestral: {review.get('sessionsTotal', 63)} sesiones desde el rebalanceo del {fecha_larga(review.get('lastRebalance'))}."
         clave_evento = f"REVISION|{review.get('nextReviewDate')}"
 
-    if motivo and (force or state.get("lastEventKey") != clave_evento):
+    # Anti-repetición POR LÍNEA de evento (17-dic-2026). Antes la clave era el conjunto
+    # entero: tras el 1.er email el registro vivo pasa a las unidades de la foto, la línea
+    # "X → Y uds en la foto" desaparece en la ejecución siguiente, el conjunto cambia y el
+    # MISMO plan salía otra vez 5 min después (1-dic y 3-dic: 4 duplicados). Ahora solo se
+    # avisa si hay alguna línea de STOP que no se haya avisado ya.
+    avisados = list(state.get("eventosAvisados") or [])
+    if not avisados and str(state.get("lastEventKey") or "").startswith("STOP|"):
+        avisados = state["lastEventKey"].split("|")[1:]  # siembra desde el estado anterior
+    if motivo == "STOP":
+        hay_nuevo = any(e[1] not in avisados for e in stop_eventos)
+    else:
+        hay_nuevo = state.get("lastEventKey") != clave_evento if motivo else False
+
+    if motivo and (force or hay_nuevo):
         avisos = []
         if scan_utc.date().isoformat() < hoy and (motivo == "STOP" or scan_utc.date().isoformat() < (review.get("nextReviewDate") or hoy)):
             avisos.append(f"El último scan de Rally-Test es del {scan_local.strftime('%d/%m %H:%M')}: pulsa 'Escanear universo' en Rally-Test y este plan se rehará con el top-5 de hoy.")
@@ -820,6 +847,8 @@ def main():
         log(f"Plan {motivo} {'(simulación)' if dry else 'enviado' if enviado else 'NO enviado'} ({compras} compras, {ventas} ventas, capital {eur(capital)})")
         if enviado and not dry:
             state["lastEventKey"] = clave_evento
+            if motivo == "STOP":
+                state["eventosAvisados"] = (avisados + [e[1] for e in stop_eventos if e[1] not in avisados])[-200:]
             notify("CarteraIBK · Rally-Test", f"{motivo}: toca operar — plan enviado por email")
 
     # ── 2) VALORACIÓN diaria tras el cierre de EE. UU. (o al subir una foto nueva) ──

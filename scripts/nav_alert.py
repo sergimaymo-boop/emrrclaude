@@ -34,6 +34,8 @@ import json
 import os
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
@@ -103,8 +105,20 @@ def precio(sym: str):
            "?range=5d&interval=1d")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
-            j = json.load(r)
+        # 3 intentos ante cortes de red al despertar el Mac (17-dic-2026: un solo fallo
+        # de DNS/TLS dejaba la vigilancia de esa media hora sin dato).
+        for intento in (1, 2, 3):
+            try:
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    j = json.load(r)
+                break
+            except urllib.error.HTTPError as e:
+                if e.code < 500 or intento == 3:
+                    raise
+            except (urllib.error.URLError, TimeoutError, OSError):
+                if intento == 3:
+                    raise
+            time.sleep(3 * intento)
         res = j["chart"]["result"][0]
         meta = res.get("meta", {})
         px = meta.get("regularMarketPrice")
@@ -239,11 +253,23 @@ def enviar_whatsapp(texto: str) -> bool:
         return False
 
 
+# iMessage APAGADO (17-dic-2026): nunca llegó a funcionar desde launchd (permisos de
+# macOS sobre Messages.app: cada intento se colgaba 30 s y fallaba — 22-sep y 30-oct).
+# WhatsApp y Telegram sí entregan (probados el 17-dic). Poner True solo si se concede
+# a launchd el permiso de Automatización sobre Messages y se verifica un envío real.
+USAR_IMESSAGE = False
+
+
 def enviar_mensaje(texto: str) -> bool:
-    """Canales móviles: WhatsApp + Telegram + iMessage/SMS (Messages.app).
-    Best-effort: si fallan, el email sigue siendo el canal principal."""
-    enviar_whatsapp(texto)
-    enviar_telegram(texto)
+    """Canales móviles: WhatsApp + Telegram (+ iMessage si USAR_IMESSAGE).
+    Best-effort: si fallan, el email sigue siendo el canal principal.
+    Devuelve True si AL MENOS un canal móvil aceptó el mensaje."""
+    ok_wa = enviar_whatsapp(texto)
+    ok_tg = enviar_telegram(texto)
+    if not (ok_wa or ok_tg):
+        log("AVISO: ningún canal móvil (WhatsApp/Telegram) aceptó el mensaje — solo llegó el email")
+    if not USAR_IMESSAGE:
+        return ok_wa or ok_tg
     script = f'''
     tell application "Messages"
         set svc to 1st account whose service type = iMessage
@@ -255,11 +281,10 @@ def enviar_mensaje(texto: str) -> bool:
                            capture_output=True, text=True)
         if r.returncode != 0:
             log(f"NOTA: iMessage no enviado ({r.stderr.strip()[:160]})")
-            return False
-        return True
+        return ok_wa or ok_tg or r.returncode == 0
     except Exception as e:
         log(f"NOTA: iMessage no enviado ({e})")
-        return False
+        return ok_wa or ok_tg
 
 
 def calcular():
