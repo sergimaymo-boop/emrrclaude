@@ -1,0 +1,10 @@
+{
+  "descripcion": "Liga de persistencia de retadores: uno solo cuenta si gana 2 auditorías semanales seguidas.",
+  "actualizado": "2026-12-18",
+  "auditorias": [
+    { "fecha": "2026-10-23", "modo": "manual", "rallyTest": "v1.1 se mantiene", "retadores": [] },
+    { "fecha": "2026-11-12", "modo": "manual (estudio 12)", "rallyTest": "v1.1 se mantiene; 0/150 trailing y 0/24 exposición", "retadores": [] },
+    { "fecha": "2026-12-18", "modo": "manual", "rallyTest": "v1.1 se mantiene; canon reproducido; ventana nueva sep-dic -14,2% media", "retadores": [], "nota": "automática parada 5 viernes seguidos (20-nov a 18-dic)" }
+  ],
+  "candidatos": { "rallyTest": [], "rallyLeaders": [], "supreme": [], "sp500": [] }
+}
