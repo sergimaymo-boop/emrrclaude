@@ -77,8 +77,8 @@ TRAIL = 0.45
 # cierres del 8-sep = línea base del seguimiento; coste = precio medio real de compra).
 # ⚠ Tras cada rebalanceo trimestral hay que actualizar ENTRY_DATE, BASE_FX y este registro
 # (y RALLY_TEST_LAST_REBALANCE en api/_lib/rallyScoreEngineTest.js).
-ENTRY_DATE = "2026-09-08"
-BASE_FX = 1.1627   # EUR/USD del 8-sep (valor base 8.383 €)
+ENTRY_DATE = "2026-11-30"
+BASE_FX = 1.0933   # EUR/USD del 30-nov (valor base 20.640 €)
 # 25-sep-2026: +2.000 € repartidos en el top-5 del día (sin vender INTC). Por ticker:
 # cost = coste medio real (foto IBK: precio − PyG no realizada/uds); base = media ponderada
 # de los cierres del 8-sep y del precio de la compra nueva; fx = cambio EUR/USD efectivo de
@@ -86,11 +86,19 @@ BASE_FX = 1.1627   # EUR/USD del 8-sep (valor base 8.383 €)
 # persigue el máximo para el trailing.
 # 13-nov-2026 (foto IBK): VENDIDAS por su TRAIL 45% INTC (30-oct), DELL (5-nov; queda un
 # resto de 0,0048 uds, se ignora) y WDC (6-nov). Quedan MRNA, MU y HPE.
+# 18-dic-2026: CARTERA NUEVA confirmada por Sergi (foto IBK subida el 3-dic; su valor de
+# mercado, 20.570 €, cuadra con los cierres del 30-nov: 20.640 €). Reinvirtió en el top-5:
+# MRNA, DELL, CRWD, AMD y PANW (el OCR leyó PANW como "ANT"). Línea base = cierres del
+# 30-nov. El coste real de compra NO se conoce (el OCR no lo da): cost = base hasta que
+# Sergi lo facilite. Efectivo de la foto: 1.055 €.
 REGISTRO = {
-    "MRNA": {"units": 16.28,  "cost": 141.94, "base": 149.34,  "fx": 1.1578, "currency": "USD"},
-    "MU":   {"units": 2.4202, "cost": 992.30, "base": 1016.07, "fx": 1.1579, "currency": "USD"},
-    "HPE":  {"units": 6.22,   "cost": 64.17,  "base": 64.17,   "fx": 1.139,  "currency": "USD", "entry": "2026-09-25"},
+    "MRNA": {"units": 20.28,   "cost": 243.80, "base": 243.80, "fx": 1.0933, "currency": "USD"},
+    "DELL": {"units": 11.4248, "cost": 328.40, "base": 328.40, "fx": 1.0933, "currency": "USD"},
+    "CRWD": {"units": 12.36,   "cost": 235.24, "base": 235.24, "fx": 1.0933, "currency": "USD"},
+    "AMD":  {"units": 8.63,    "cost": 427.78, "base": 427.78, "fx": 1.0933, "currency": "USD"},
+    "PANW": {"units": 18.0,    "cost": 403.96, "base": 403.96, "fx": 1.0933, "currency": "USD"},
 }
+OCR_ALIAS = {"ANT": "PANW"}   # lecturas erróneas conocidas del OCR de la foto
 YAHOO_SUFFIX = {"US": "", "PA": ".PA", "AS": ".AS", "XETRA": ".DE", "MI": ".MI", "MC": ".MC",
                 "BR": ".BR", "LSE": ".L", "SW": ".SW", "LS": ".LS", "HE": ".HE", "CO": ".CO",
                 "ST": ".ST", "OL": ".OL", "VI": ".VI", "IR": ".IR"}
@@ -753,8 +761,19 @@ def main():
         ok, motivo = foto_plausible(foto, state.get("lastGoodNav"))
         if ok:
             unidades_foto = {}
+            # 18-dic-2026: la foto del 3-dic trajo del OCR tickers que no son posiciones
+            # (CORE, MICRO, ZF, FT, SP) y PANW leído como "ANT"; el agente los valoró como
+            # cartera durante dos semanas. Solo se aceptan símbolos del REGISTRO de mano; el
+            # resto se avisa en el bloque de calidad y NO entra en valoración ni en stops.
+            ignorados = []
             for p in foto.get("positions") or []:
-                unidades_foto[base_symbol(p.get("symbol"))] = unidades_foto.get(base_symbol(p.get("symbol")), 0.0) + float(p["quantity"])
+                sym = OCR_ALIAS.get(base_symbol(p.get("symbol")), base_symbol(p.get("symbol")))
+                if sym not in REGISTRO:
+                    ignorados.append(f"{sym} {float(p['quantity']):g}")
+                    continue
+                unidades_foto[sym] = unidades_foto.get(sym, 0.0) + float(p["quantity"])
+            if ignorados:
+                calidad.append(f"⚠ La foto de IBK trae símbolos que no están en el registro de la cartera y se ignoran: {', '.join(ignorados)}. Si alguno es una posición real, hay que actualizar el registro.")
             unidades_foto = sanear_unidades(unidades_foto, {**registro_vivo, **{t: {"units": v["units"]} for t, v in REGISTRO.items()}}, calidad, "la foto de IBK")
             foto_nueva = foto.get("loadedAt") != state.get("lastFotoAt")
         else:
