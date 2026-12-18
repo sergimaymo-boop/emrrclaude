@@ -22,13 +22,17 @@ import { cotizar, variacionCartera, maximosDesde } from "./precios.mjs";
 // ⚠ Tras cada rebalanceo hay que actualizar AMBOS ficheros (export.py y este).
 // 13-nov-2026 (foto IBK): vendidas por su trailing INTC (30-oct), DELL (5-nov) y WDC (6-nov).
 const CARTERA = [
-  { t: "MRNA", uds: 16.28,  base: 149.34,  coste: 141.94, fx: 1.1578, entry: "2026-09-08" },
-  { t: "MU",   uds: 2.4202,   base: 1016.07, coste: 992.30, fx: 1.1579, entry: "2026-09-08" },
-  { t: "HPE",  uds: 6.22,   base: 64.17,   coste: 64.17,  fx: 1.139,  entry: "2026-09-25" },
+  // 18-dic-2026: cartera nueva confirmada por Sergi (foto IBK del 3-dic; su valor cuadra con los
+  // cierres del 30-nov). base = cierre del 30-nov; coste real desconocido -> coste = base.
+  { t: "MRNA", uds: 20.28,   base: 243.80, coste: 243.80, fx: 1.0933, entry: "2026-11-30" },
+  { t: "DELL", uds: 11.4248, base: 328.40, coste: 328.40, fx: 1.0933, entry: "2026-11-30" },
+  { t: "CRWD", uds: 12.36,   base: 235.24, coste: 235.24, fx: 1.0933, entry: "2026-11-30" },
+  { t: "AMD",  uds: 8.63,    base: 427.78, coste: 427.78, fx: 1.0933, entry: "2026-11-30" },
+  { t: "PANW", uds: 18,      base: 403.96, coste: 403.96, fx: 1.0933, entry: "2026-11-30" },
 ];
 // Efectivo de la última foto (10-oct, sin operaciones desde entonces): se muestra solo
 // como contexto del NAV. Si la foto es antigua, el informe lo dice.
-const EFECTIVO_EUR = 15847.97, FOTO_EFECTIVO = "13-nov-2026", TRAIL = 0.45;
+const EFECTIVO_EUR = 1055.29, FOTO_EFECTIVO = "3-dic-2026", TRAIL = 0.45;
 const f = (x, d = 2) => `${x >= 0 ? "+" : ""}${x.toFixed(d)}%`;
 const eur = (x) => `${x.toLocaleString("es-ES", { maximumFractionDigits: 0 })} €`;
 
@@ -39,7 +43,7 @@ const avisos = Object.values(q).flatMap((x) => x.avisos.map((a) => `${x.sym}: ${
 const enCurso = Object.values(q).some((x) => !x.esCierre && x.sym !== "EURUSD=X");
 
 console.log(`INFORME DE CARTERA · ${new Date().toLocaleString("es-ES")} · ${enCurso ? "⚠ MERCADO ABIERTO (precios en curso, no cierres)" : "cierres de sesión"}`);
-console.log(`EUR/USD ${fx.toFixed(4)} · línea base: cierres del 8-sep + compras del 25-sep\n`);
+console.log(`EUR/USD ${fx.toFixed(4)} · línea base: cierres del 30-nov (coste real de compra no registrado)\n`);
 
 // ── CAPA 1: rentabilidad sobre el capital invertido ───────────────────────────
 const vs = (campo) => variacionCartera(CARTERA.map((p) => ({ ticker: p.t, uds: p.uds, precio: q[p.t].precio, precioRef: p[campo] })), fx, fx);
@@ -47,7 +51,7 @@ const desdeBase = vs("base"), desdeCoste = vs("coste");
 const hoy = variacionCartera(CARTERA.map((p) => ({ ticker: p.t, uds: p.uds, precio: q[p.t].precio, precioRef: q[p.t].cierreAnterior })), fx, fx);
 
 console.log("① RENTABILIDAD SOBRE EL CAPITAL INVERTIDO");
-console.log("ticker    uds     base 8-sep    ahora    desde base   hoy      valor      aporta hoy");
+console.log("ticker    uds     base 30-nov   ahora    desde base   hoy      valor      aporta hoy");
 for (const p of CARTERA) {
   const b = desdeBase.filas.find((x) => x.ticker === p.t), h = hoy.filas.find((x) => x.ticker === p.t);
   console.log(`${p.t.padEnd(7)} ${String(p.uds).padStart(6)} ${p.base.toFixed(2).padStart(11)} ${q[p.t].precio.toFixed(2).padStart(9)} ${f(b.pct).padStart(11)} ${f(h.pct).padStart(8)} ${eur(b.valor).padStart(10)} ${(h.aportaPp >= 0 ? "+" : "") + h.aportaPp.toFixed(2) + " pp"}`);

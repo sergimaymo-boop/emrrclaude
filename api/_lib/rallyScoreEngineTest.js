@@ -284,7 +284,7 @@ export function calculateRallyScore({ bars, spyBars = [], spreadPercent = null, 
 // (antes: fecha del scan + 91 días, así que cada scan la empujaba 3 meses y nunca
 // llegaba). Un salto de trailing con re-scan (RESCAN2) NO reinicia el reloj: esta
 // fecha solo cambia en la revisión trimestral — actualizarla tras cada una.
-export const RALLY_TEST_LAST_REBALANCE = "2026-09-08";
+export const RALLY_TEST_LAST_REBALANCE = "2026-12-03";
 export const RALLY_TEST_REVIEW_SESSIONS = 63;
 
 export function rallyTestReviewInfo(isTradingDay, now = new Date()) {
