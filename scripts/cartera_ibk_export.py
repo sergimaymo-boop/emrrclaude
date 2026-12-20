@@ -103,8 +103,9 @@ REGISTRO = {
     "PANW": {"units": 11.63,   "cost": 461.96, "base": 461.96, "fx": 1.0815, "currency": "USD"},
 }
 OCR_ALIAS = {"ANT": "PANW"}   # lecturas erróneas conocidas del OCR de la foto
-# Unidades que el OCR lee mal de forma conocida: se usa SIEMPRE la del registro.
-OCR_UNITS_FIJAS = {"PANW"}
+# Lecturas de unidades erróneas conocidas, POR FOTO (loadedAt): solo corrigen esa foto;
+# una foto nueva se lee con normalidad.
+OCR_UNITS_FOTO = {"2026-12-03T20:25:33.865Z": {"PANW": 11.63}}
 YAHOO_SUFFIX = {"US": "", "PA": ".PA", "AS": ".AS", "XETRA": ".DE", "MI": ".MI", "MC": ".MC",
                 "BR": ".BR", "LSE": ".L", "SW": ".SW", "LS": ".LS", "HE": ".HE", "CO": ".CO",
                 "ST": ".ST", "OL": ".OL", "VI": ".VI", "IR": ".IR"}
@@ -778,6 +779,9 @@ def main():
                     ignorados.append(f"{sym} {float(p['quantity']):g}")
                     continue
                 unidades_foto[sym] = unidades_foto.get(sym, 0.0) + float(p["quantity"])
+            for sym, u in OCR_UNITS_FOTO.get(foto.get("loadedAt"), {}).items():
+                if sym in unidades_foto:
+                    unidades_foto[sym] = u
             if ignorados:
                 calidad.append(f"⚠ La foto de IBK trae símbolos que no están en el registro de la cartera y se ignoran: {', '.join(ignorados)}. Si alguno es una posición real, hay que actualizar el registro.")
             unidades_foto = sanear_unidades(unidades_foto, {**registro_vivo, **{t: {"units": v["units"]} for t, v in REGISTRO.items()}}, calidad, "la foto de IBK")
