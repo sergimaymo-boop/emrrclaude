@@ -22,13 +22,15 @@ import { cotizar, variacionCartera, maximosDesde } from "./precios.mjs";
 // ⚠ Tras cada rebalanceo hay que actualizar AMBOS ficheros (export.py y este).
 // 13-nov-2026 (foto IBK): vendidas por su trailing INTC (30-oct), DELL (5-nov) y WDC (6-nov).
 const CARTERA = [
-  // 18-dic-2026: cartera nueva confirmada por Sergi (foto IBK del 3-dic; su valor cuadra con los
-  // cierres del 30-nov). base = cierre del 30-nov; coste real desconocido -> coste = base.
-  { t: "MRNA", uds: 20.28,   base: 243.80, coste: 243.80, fx: 1.0933, entry: "2026-11-30" },
-  { t: "DELL", uds: 11.4248, base: 328.40, coste: 328.40, fx: 1.0933, entry: "2026-11-30" },
-  { t: "CRWD", uds: 12.36,   base: 235.24, coste: 235.24, fx: 1.0933, entry: "2026-11-30" },
-  { t: "AMD",  uds: 8.63,    base: 427.78, coste: 427.78, fx: 1.0933, entry: "2026-11-30" },
-  { t: "PANW", uds: 18,      base: 403.96, coste: 403.96, fx: 1.0933, entry: "2026-11-30" },
+  // 20-dic-2026: reconstruida con la foto de IBK (subida el 3-dic a las 20:25 UTC) y los precios
+  // de mercado de ESE momento: las 4 posiciones bien leídas + el valor de mercado de la foto
+  // (20.570 €) dan PANW = 11,63 uds (el OCR leyó "18": decimal perdido; con 18 la foto no cuadra
+  // por 2.700 €). base = precio de mercado a la hora de la foto; coste real desconocido.
+  { t: "MRNA", uds: 20.28,   base: 246.02, coste: 246.02, fx: 1.0815, entry: "2026-12-03" },
+  { t: "DELL", uds: 11.4248, base: 376.13, coste: 376.13, fx: 1.0815, entry: "2026-12-03" },
+  { t: "CRWD", uds: 12.36,   base: 271.58, coste: 271.58, fx: 1.0815, entry: "2026-12-03" },
+  { t: "AMD",  uds: 8.63,    base: 490.29, coste: 490.29, fx: 1.0815, entry: "2026-12-03" },
+  { t: "PANW", uds: 11.63,   base: 461.96, coste: 461.96, fx: 1.0815, entry: "2026-12-03" },
 ];
 // Efectivo de la última foto (10-oct, sin operaciones desde entonces): se muestra solo
 // como contexto del NAV. Si la foto es antigua, el informe lo dice.
@@ -43,7 +45,7 @@ const avisos = Object.values(q).flatMap((x) => x.avisos.map((a) => `${x.sym}: ${
 const enCurso = Object.values(q).some((x) => !x.esCierre && x.sym !== "EURUSD=X");
 
 console.log(`INFORME DE CARTERA · ${new Date().toLocaleString("es-ES")} · ${enCurso ? "⚠ MERCADO ABIERTO (precios en curso, no cierres)" : "cierres de sesión"}`);
-console.log(`EUR/USD ${fx.toFixed(4)} · línea base: cierres del 30-nov (coste real de compra no registrado)\n`);
+console.log(`EUR/USD ${fx.toFixed(4)} · línea base: precios de la foto del 3-dic (PANW 11,63 uds deducidas de la foto)\n`);
 
 // ── CAPA 1: rentabilidad sobre el capital invertido ───────────────────────────
 const vs = (campo) => variacionCartera(CARTERA.map((p) => ({ ticker: p.t, uds: p.uds, precio: q[p.t].precio, precioRef: p[campo] })), fx, fx);
@@ -51,7 +53,7 @@ const desdeBase = vs("base"), desdeCoste = vs("coste");
 const hoy = variacionCartera(CARTERA.map((p) => ({ ticker: p.t, uds: p.uds, precio: q[p.t].precio, precioRef: q[p.t].cierreAnterior })), fx, fx);
 
 console.log("① RENTABILIDAD SOBRE EL CAPITAL INVERTIDO");
-console.log("ticker    uds     base 30-nov   ahora    desde base   hoy      valor      aporta hoy");
+console.log("ticker    uds     base 3-dic    ahora    desde base   hoy      valor      aporta hoy");
 for (const p of CARTERA) {
   const b = desdeBase.filas.find((x) => x.ticker === p.t), h = hoy.filas.find((x) => x.ticker === p.t);
   console.log(`${p.t.padEnd(7)} ${String(p.uds).padStart(6)} ${p.base.toFixed(2).padStart(11)} ${q[p.t].precio.toFixed(2).padStart(9)} ${f(b.pct).padStart(11)} ${f(h.pct).padStart(8)} ${eur(b.valor).padStart(10)} ${(h.aportaPp >= 0 ? "+" : "") + h.aportaPp.toFixed(2) + " pp"}`);
