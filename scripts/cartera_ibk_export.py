@@ -77,8 +77,8 @@ TRAIL = 0.45
 # cierres del 8-sep = línea base del seguimiento; coste = precio medio real de compra).
 # ⚠ Tras cada rebalanceo trimestral hay que actualizar ENTRY_DATE, BASE_FX y este registro
 # (y RALLY_TEST_LAST_REBALANCE en api/_lib/rallyScoreEngineTest.js).
-ENTRY_DATE = "2026-11-30"
-BASE_FX = 1.0933   # EUR/USD del 30-nov (valor base 20.640 €)
+ENTRY_DATE = "2026-12-03"
+BASE_FX = 1.0815   # EUR/USD a la hora de la foto del 3-dic (valor de mercado 20.570 €)
 # 25-sep-2026: +2.000 € repartidos en el top-5 del día (sin vender INTC). Por ticker:
 # cost = coste medio real (foto IBK: precio − PyG no realizada/uds); base = media ponderada
 # de los cierres del 8-sep y del precio de la compra nueva; fx = cambio EUR/USD efectivo de
@@ -92,13 +92,19 @@ BASE_FX = 1.0933   # EUR/USD del 30-nov (valor base 20.640 €)
 # 30-nov. El coste real de compra NO se conoce (el OCR no lo da): cost = base hasta que
 # Sergi lo facilite. Efectivo de la foto: 1.055 €.
 REGISTRO = {
-    "MRNA": {"units": 20.28,   "cost": 243.80, "base": 243.80, "fx": 1.0933, "currency": "USD"},
-    "DELL": {"units": 11.4248, "cost": 328.40, "base": 328.40, "fx": 1.0933, "currency": "USD"},
-    "CRWD": {"units": 12.36,   "cost": 235.24, "base": 235.24, "fx": 1.0933, "currency": "USD"},
-    "AMD":  {"units": 8.63,    "cost": 427.78, "base": 427.78, "fx": 1.0933, "currency": "USD"},
-    "PANW": {"units": 18.0,    "cost": 403.96, "base": 403.96, "fx": 1.0933, "currency": "USD"},
+    # 20-dic-2026: CORREGIDO. Reconstruida con los precios de mercado de la hora de la foto
+    # (3-dic 20:25 UTC): las 4 posiciones bien leídas + el valor de mercado de la foto
+    # (20.570 €) dan PANW = 11,63 uds; el OCR leyó "18" (decimal perdido) y con 18 la foto
+    # no cuadra por 2.700 €. base = precio de mercado a la hora de la foto, fx 1,0815.
+    "MRNA": {"units": 20.28,   "cost": 246.02, "base": 246.02, "fx": 1.0815, "currency": "USD"},
+    "DELL": {"units": 11.4248, "cost": 376.13, "base": 376.13, "fx": 1.0815, "currency": "USD"},
+    "CRWD": {"units": 12.36,   "cost": 271.58, "base": 271.58, "fx": 1.0815, "currency": "USD"},
+    "AMD":  {"units": 8.63,    "cost": 490.29, "base": 490.29, "fx": 1.0815, "currency": "USD"},
+    "PANW": {"units": 11.63,   "cost": 461.96, "base": 461.96, "fx": 1.0815, "currency": "USD"},
 }
 OCR_ALIAS = {"ANT": "PANW"}   # lecturas erróneas conocidas del OCR de la foto
+# Unidades que el OCR lee mal de forma conocida: se usa SIEMPRE la del registro.
+OCR_UNITS_FIJAS = {"PANW"}
 YAHOO_SUFFIX = {"US": "", "PA": ".PA", "AS": ".AS", "XETRA": ".DE", "MI": ".MI", "MC": ".MC",
                 "BR": ".BR", "LSE": ".L", "SW": ".SW", "LS": ".LS", "HE": ".HE", "CO": ".CO",
                 "ST": ".ST", "OL": ".OL", "VI": ".VI", "IR": ".IR"}
