@@ -543,6 +543,8 @@ CONGELADO**: todo experimento se hace aquí.
   - **SP500 publica lo que reproduce el motor** (`sp500-verify-engine.mjs`, desvío 0,0): 10,1/19,4 · 10,9/22,7 · 12,9/27,2 · 17,1/37,4 (antes las del estudio original, hasta 0,7 pp mejores).
   - **Optimal Supreme**: recalibración 25-dic → campeón 43,3% / 33,6% / MAR 1,29 (dentro del rango publicado); el retador de agosto no repitió. ⚠ El motor puntúa arriba a valores bajo OPA en efectivo (precio clavado, volatilidad ~3%: Intertek con el 83% el 25-dic) porque divide entre la volatilidad y su suelo de "valor muerto" es el 2%. El panel ya avisa (vol. < 8%); subir el suelo cambia la selección → gates (tipo "no daña" + recuento: el universo superviviente casi no contiene opadas).
   - **Motivo del movimiento**: los artículos de relleno ("up X% since last earnings report: can it continue?", "earnings estimates rising: will it gain?") ya no cuentan como catalizador (`AGENDA_U_OPINION` en `tickerNews.js`).
+  - **"Le falta subir" se mide desde el PRECIO de hoy** (corrección del respaldo del 25-dic, commit `99cbf26`): `cartera-informe.mjs` y el email diario de `cartera_ibk_export.py` lo medían desde el máximo perseguido y se quedaban cortos cuando el valor cotiza bajo su máximo (MRNA 58% → 78%). La rama "ya asegura ganancia / ya no puede cerrar en pérdida" se sigue decidiendo por el máximo (stop ≥ coste). No volver a la base del máximo.
+  - **El vigilante de las 07:17 (sesión EMRR-Bolsa) verifica cada viernes** la ejecución automática: run `succeeded`, acta completa y subida, email en el buzón, build/typecheck/validador, producción, que el motor de Rally-Test no cambió y que la cartera cuadra con `cartera-informe.mjs`. Lo deja escrito en el apartado F del acta. No es una segunda auditoría.
 
 ---
 
