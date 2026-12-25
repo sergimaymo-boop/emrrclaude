@@ -44,7 +44,6 @@ class PushNotificationService {
   private async registerServiceWorker(): Promise<boolean> {
     try {
       this.registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-      console.log('✅ Service Worker registered for push notifications');
       return true;
     } catch (error) {
       console.error('Service Worker registration failed:', error);
@@ -79,7 +78,6 @@ class PushNotificationService {
 
     try {
       await this.registration.showNotification(options.title, notificationOptions);
-      console.log('✅ Push notification sent:', options.title);
     } catch (error) {
       console.error('Failed to send push notification:', error);
     }

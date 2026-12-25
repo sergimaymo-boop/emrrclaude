@@ -41,7 +41,6 @@ class SignalHistoryService {
     // tumbar la app por guardar el histórico.
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
-      console.log('✅ Signal saved to history:', record.ticker);
     } catch (err) {
       console.warn('No se pudo guardar el histórico de señales (localStorage no disponible):', err);
     }
@@ -66,7 +65,6 @@ class SignalHistoryService {
    */
   clear(): void {
     localStorage.removeItem(STORAGE_KEY);
-    console.log('✅ Signal history cleared');
   }
 
   /**

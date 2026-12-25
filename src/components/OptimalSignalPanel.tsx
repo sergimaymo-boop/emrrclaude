@@ -365,7 +365,6 @@ export function OptimalSignalPanel({ marketRegime, flowsState, rallyState, top8,
           pushNotifications.notifyPerfectTicket(s.ticker, s.sectorName, s.top8Score);
         }
 
-        console.log('Signal detected:', record);
       }
     }
   }, [s.bestCandidateExists, s.ticker, s.sectorName, s.top8Score, s.rallyScore, s.alarma, s.allPass, s.cycleWarning, flowsState.marketOpen]);

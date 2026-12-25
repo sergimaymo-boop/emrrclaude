@@ -254,8 +254,6 @@ export default async function handler(request, response) {
         ? "ACCIÓN REQUERIDA: TELEGRAM_CHAT_ID incorrecto. Verificar el chat_id en Vercel env vars."
         : "Error transitorio — el siguiente disparador reintentará automáticamente.")
     );
-  } else {
-    console.log(`[market-pulse] ✅ Telegram sent OK. composite=${indicators.composite} signal=${semaphore.signal}`);
   }
 
   return sendJson(response, sendResult.ok ? 200 : 502, {
