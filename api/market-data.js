@@ -34,6 +34,9 @@ export default async function handler(req, res) {
       res.setHeader("Cache-Control", "no-store");
       return res.status(400).json({
         ok: false,
+        app: "EMRR 2.0 / Tendencias",
+        endpoint: "MARKET_DATA",
+        timestampUtc: new Date().toISOString(),
         error: "UNKNOWN_SOURCE",
         validSources: ["fear-greed", "market-regime", "monetary-cycle", "master-indicators", "optimal2026", "sp500"],
       });

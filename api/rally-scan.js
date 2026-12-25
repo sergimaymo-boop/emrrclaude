@@ -170,7 +170,7 @@ async function handleContinue(req, res) {
 
 // ─── last handler ─────────────────────────────────────────────────────────────
 async function handleLast(req, res) {
-  if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'METHOD_NOT_ALLOWED', app: APP_NAME, endpoint: 'RALLY_SCAN_LAST' });
+  if (req.method !== 'GET') return res.status(405).json({ ok: false, error: 'METHOD_NOT_ALLOWED', app: APP_NAME, endpoint: 'RALLY_SCAN_LAST', timestampUtc: new Date().toISOString() });
 
   let snapshot;
   try {
@@ -181,7 +181,7 @@ async function handleLast(req, res) {
   if (!snapshot) {
     return res.status(404).json({ ok: false, app: APP_NAME, endpoint: 'RALLY_SCAN_LAST', error: 'NO_STORED_RALLY_SNAPSHOT', status: 'RALLY_DATA_UNAVAILABLE', message: 'No completed Rally scan found.', timestampUtc: new Date().toISOString() });
   }
-  return res.status(200).json({ ...snapshot, app: APP_NAME, endpoint: 'RALLY_SCAN_LAST', source: 'LAST_SESSION_CACHE', retrievedAtUtc: new Date().toISOString() });
+  return res.status(200).json({ ...snapshot, app: APP_NAME, endpoint: 'RALLY_SCAN_LAST', source: 'LAST_SESSION_CACHE', retrievedAtUtc: new Date().toISOString(), timestampUtc: new Date().toISOString() });
 }
 
 // ═══ RALLY-TEST — laboratorio de pruebas (copia aislada de start/continue/last) ══

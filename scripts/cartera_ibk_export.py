@@ -237,6 +237,14 @@ def fecha_corta(iso):
         return "—"
     return f"{iso[8:10]}/{iso[5:7]}"
 
+
+def dia_mes(iso):
+    """'2026-12-03' → '3-dic' (para rótulos del informe)."""
+    if not iso:
+        return "—"
+    meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
+    return f"{int(iso[8:10])}-{meses[int(iso[5:7]) - 1]}"
+
 # ── precios validados (mismas reglas que scripts/precios.mjs) ───────────────
 
 def yahoo_symbol(provider_symbol):
@@ -329,10 +337,22 @@ def cotizar(ysym, desde=ENTRY_DATE):
 # ── lectura de fuentes ───────────────────────────────────────────────────────
 
 def leer_rally_test():
-    r = fetch_json(RALLY_TEST_URL)
+    """Devuelve (rally, motivo). rally = None si no hay scan guardado o no se puede leer;
+    motivo lo explica para el bloque de calidad del dato.
+    25-dic-2026: los scans caducan a los 7 días en el servidor. El 24-dic caducó el del
+    17-dic, este agente abortaba ENTERO cada 5 min ("ERROR al leer Rally-Test: 404") y no
+    salió la valoración del cierre. La valoración no necesita el scan: solo el plan."""
+    try:
+        r = fetch_json(RALLY_TEST_URL)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None, "no hay scan de Rally-Test guardado en el servidor (caducan a los 7 días)"
+        return None, f"el servidor no devolvió el scan de Rally-Test (HTTP {e.code})"
+    except Exception as e:
+        return None, f"no se pudo leer el scan de Rally-Test ({e})"
     if not r.get("ok") or not r.get("top10"):
-        raise RuntimeError("Rally-Test sin scan disponible")
-    return r
+        return None, "el servidor no tiene un scan de Rally-Test completo"
+    return r, None
 
 
 def leer_foto():
@@ -498,21 +518,29 @@ def informe_valoracion(filas, review, eurusd, foto, estado_prev, calidad, cabece
     if foto:
         L.append(f"Cuenta IBK (foto subida el {fecha_corta((foto.get('loadedAt') or '')[:10])}): NAV {eur(foto['navEur'])} · efectivo {eur(foto.get('cashEur') or 0)}")
     if review and review.get("nextReviewDate"):
-        L.append(f"Próxima revisión: {fecha_larga(review['nextReviewDate'])} · faltan {review.get('sessionsRemaining')} sesiones "
+        faltan = review.get("sessionsRemaining")
+        txt_faltan = f" · faltan {faltan} sesiones" if faltan is not None else " (fecha guardada del último scan)"
+        L.append(f"Próxima revisión: {fecha_larga(review['nextReviewDate'])}{txt_faltan} "
                  f"— hasta entonces SOLO se opera si salta un stop.")
+    # 25-dic-2026: los rótulos salen de ENTRY_DATE (decían "8-sep" y "compras del 25-sep",
+    # la cartera anterior). Si el coste real de compra no consta (cost = base), se dice y no
+    # se repite la misma cifra dos veces como si fueran dos referencias distintas.
+    entrada = dia_mes(ENTRY_DATE)
+    coste_conocido = any(f.get("coste") and f.get("base") and abs(f["coste"] / f["base"] - 1) > 1e-9 for f in ok)
     L += ["", "① RENTABILIDAD SOBRE EL CAPITAL INVERTIDO"]
     if base_eur > 0:
         r = valor / base_eur - 1
-        L.append(f"   Desde la base (cierres del 8-sep + compras del 25-sep, {eur(base_eur)}): {pct(r)}{eur_si_ganancia(valor - base_eur)}")
-    if coste_eur > 0:
+        nota = "" if coste_conocido else "; el coste real de compra no consta, se usa el precio de la hora de la foto"
+        L.append(f"   Desde la entrada del {entrada} ({eur(base_eur)} a precios de la foto{nota}): {pct(r)}{eur_si_ganancia(valor - base_eur)}")
+    if coste_eur > 0 and coste_conocido:
         r = valor / coste_eur - 1
         L.append(f"   Sobre lo que pagaste ({eur(coste_eur)}): {pct(r)}{eur_si_ganancia(valor - coste_eur)}")
     L.append("   Por ticker (en dólares, sin efecto divisa):")
     for f in ok:
         dia = f"día {pct(f['dia'])}" if f.get("dia") is not None else "día —"
         db = pct(f["desde_base"]) if f.get("desde_base") is not None else "—"
-        sc = pct(f["sobre_coste"]) if f.get("sobre_coste") is not None else "—"
-        L.append(f"   {f['ticker']:<5} {f['q']['precio']:>9.2f} $ · {dia} · desde 8-sep {db} · sobre coste {sc}")
+        sc = f" · sobre coste {pct(f['sobre_coste'])}" if coste_conocido and f.get("sobre_coste") is not None else ""
+        L.append(f"   {f['ticker']:<5} {f['q']['precio']:>9.2f} $ · {dia} · desde {entrada} {db}{sc}")
     L += ["", "② TRAILING STOPS (45%; la orden TRAIL de IBK ancla al MÁXIMO INTRADÍA)"]
     prev_stops = (estado_prev or {}).get("lastStops") or {}
     for f in ok:
@@ -527,8 +555,9 @@ def informe_valoracion(filas, review, eurusd, foto, estado_prev, calidad, cabece
             L.append(f"   {f['ticker']:<5} ⚠ TRAILING SALTADO: {cuando} — comprueba en IBK si la orden se ejecutó (hoy cotiza a {f['q']['precio']:.2f} $)")
             continue
         dist = f["q"]["precio"] / f["stop_ibk"] - 1
-        L.append(f"   {f['ticker']:<5} stop ≈ {f['stop_ibk']:.2f} $ (máx. intradía {f['q']['maxIntradia']:.2f} desde el 8-sep) · el precio está {pct(dist)} por encima{mov}")
-    L += ["", "③ SUELO GARANTIZADO (si saltaran hoy todos los stops, sobre lo que pagaste)"]
+        L.append(f"   {f['ticker']:<5} stop ≈ {f['stop_ibk']:.2f} $ (máx. intradía {f['q']['maxIntradia']:.2f} desde el {entrada}) · el precio está {pct(dist)} por encima{mov}")
+    L += ["", "③ SUELO GARANTIZADO (si saltaran hoy todos los stops, sobre "
+          + ("lo que pagaste" if coste_conocido else f"el valor de entrada del {entrada}") + ")"]
     if coste_eur > 0 and suelo_eur > 0:
         r = suelo_eur / coste_eur - 1
         L.append(f"   Cartera: {pct(r)}{eur_si_ganancia(suelo_eur - coste_eur)}")
@@ -745,12 +774,27 @@ def main():
         state = {"version": 2, "lastGoodNav": state.get("lastGoodNav")}
     calidad = []
 
-    try:
-        rally = leer_rally_test()
-    except Exception as e:
-        log(f"ERROR al leer Rally-Test: {e}")
-        return 1
-    review = rally.get("review") or {}
+    rally, sin_scan = leer_rally_test()
+    if rally:
+        review = rally.get("review") or {}
+        if review.get("nextReviewDate"):
+            # Se guarda la última revisión conocida: si el scan caduca, la fecha sigue disponible.
+            state["lastReview"] = {k: review.get(k) for k in ("lastRebalance", "nextReviewDate", "sessionsTotal")}
+        if state.pop("sinScanDesde", None):
+            log("Rally-Test vuelve a tener scan guardado")
+    else:
+        # Sin scan: se sigue con la valoración (no lo necesita) y se dice. La fecha de la
+        # revisión es la última conocida; las sesiones que faltan solo las sabe el servidor.
+        review = dict(state.get("lastReview") or {})
+        if review.get("nextReviewDate"):
+            review["due"] = datetime.now(timezone.utc).date().isoformat() >= review["nextReviewDate"]
+            review["sessionsRemaining"] = None
+        calidad.append(f"⚠ Rally-Test: {sin_scan}. La valoración no lo necesita; para ver el top-5 del modelo "
+                       "o generar un plan, pulsa 'Escanear Rally-Test' en el panel."
+                       + ("" if review.get("nextReviewDate") else " La fecha de la próxima revisión no se conoce hasta el próximo scan."))
+        if not state.get("sinScanDesde"):
+            state["sinScanDesde"] = datetime.now(timezone.utc).isoformat()
+            log(f"AVISO: {sin_scan} — se sigue con la valoración (sin plan hasta que haya scan)")
 
     try:
         foto = leer_foto()
@@ -821,8 +865,8 @@ def main():
 
     ahora_utc = datetime.now(timezone.utc)
     hoy = ahora_utc.date().isoformat()
-    scan_utc = datetime.fromisoformat(rally["scanCompletedAtUtc"].replace("Z", "+00:00"))
-    scan_local = scan_utc.astimezone(TZ)
+    scan_utc = datetime.fromisoformat(rally["scanCompletedAtUtc"].replace("Z", "+00:00")) if rally else None
+    scan_local = scan_utc.astimezone(TZ) if scan_utc else None
 
     # ── 1) EVENTO: stop o revisión → PLAN con Excel/PDF ─────────────────────
     motivo = None
@@ -846,7 +890,21 @@ def main():
     else:
         hay_nuevo = state.get("lastEventKey") != clave_evento if motivo else False
 
-    if motivo and (force or hay_nuevo):
+    if motivo and (force or hay_nuevo) and not rally:
+        # Toca operar pero no hay scan con el que repartir el capital: se avisa UNA vez por
+        # evento y el plan saldrá solo en cuanto haya scan (el evento NO se da por avisado).
+        if force or state.get("sinScanEvento") != clave_evento:
+            cuerpo = "\n".join([
+                f"⚠ {motivo}: toca operar según el protocolo de Rally-Test, pero no puedo prepararte el plan.", "",
+                motivo_largo, "",
+                f"Motivo: {sin_scan}.",
+                "Pulsa 'Escanear Rally-Test' en el panel: el plan con las compras y ventas te llegará por",
+                "email en la siguiente pasada (5 minutos).", "", "Automático, solo lectura."])
+            enviado = send_email(f"CarteraIBK · Rally-Test · {motivo} — falta el scan para el plan", cuerpo, [], dry)
+            log(f"Aviso {motivo} sin scan {'(simulación)' if dry else 'enviado' if enviado else 'NO enviado'}")
+            if enviado and not dry:
+                state["sinScanEvento"] = clave_evento
+    elif motivo and (force or hay_nuevo):
         avisos = []
         if scan_utc.date().isoformat() < hoy and (motivo == "STOP" or scan_utc.date().isoformat() < (review.get("nextReviewDate") or hoy)):
             avisos.append(f"El último scan de Rally-Test es del {scan_local.strftime('%d/%m %H:%M')}: pulsa 'Escanear universo' en Rally-Test y este plan se rehará con el top-5 de hoy.")
@@ -882,22 +940,30 @@ def main():
 
     # ── 2) VALORACIÓN diaria tras el cierre de EE. UU. (o al subir una foto nueva) ──
     ok_filas = [f for f in filas if not f.get("sin_dato")]
-    todas_cerradas = bool(ok_filas) and all(f["q"]["esCierre"] and f["q"]["fecha"] == hoy for f in ok_filas)
+    # 25-dic-2026: la valoración es la de la ÚLTIMA SESIÓN CERRADA, no "la de hoy". Antes
+    # exigía que la fecha de la vela fuese el día UTC en curso: si el agente no corría
+    # entre el cierre y la medianoche UTC (Mac dormido, fallo), esa valoración se perdía
+    # para siempre. Ahora sale en la primera pasada posterior, una sola vez por sesión.
+    fechas_sesion = {f["q"]["fecha"] for f in ok_filas}
+    todas_cerradas = bool(ok_filas) and all(f["q"]["esCierre"] for f in ok_filas) and len(fechas_sesion) == 1
+    sesion = next(iter(fechas_sesion)) if todas_cerradas else None
     reg_end = max((f["q"].get("regEnd") or 0) for f in ok_filas) if ok_filas else 0
-    tras_cierre = todas_cerradas and ahora_utc.timestamp() >= reg_end + 15 * 60
-    toca_diaria = tras_cierre and state.get("lastValuationDate") != hoy
+    # Sesión de hoy: 15 min de margen tras el cierre; de un día anterior: ya está asentada.
+    tras_cierre = todas_cerradas and (sesion < hoy or ahora_utc.timestamp() >= reg_end + 15 * 60)
+    toca_diaria = tras_cierre and state.get("lastValuationDate") != sesion
     if force or toca_diaria or foto_nueva:
         motivo_v = "valoración al cierre" if todas_cerradas else ("foto nueva de IBK" if foto_nueva else "valoración")
         cab = f"CarteraIBK · Rally-Test · {datetime.now(TZ).strftime('%d/%m %H:%M')} · {motivo_v} — sin operaciones"
         if stop_eventos or review.get("due"):
             cab = cab.replace("sin operaciones", "HAY OPERACIONES PENDIENTES (ver plan)")
         cuerpo, valor, stops = informe_valoracion(filas, review, eurusd, foto, state, calidad, cab)
-        asunto = f"CarteraIBK · Rally-Test {datetime.now(TZ).strftime('%d/%m')} · {motivo_v}"
+        # El asunto lleva la fecha de la SESIÓN valorada (puede ser anterior a hoy si se recupera).
+        asunto = f"CarteraIBK · Rally-Test {fecha_corta(sesion) if sesion else datetime.now(TZ).strftime('%d/%m')} · {motivo_v}"
         enviado = send_email(asunto, cuerpo, [], dry)
         log(f"Valoración {'(simulación)' if dry else 'enviada' if enviado else 'NO enviada'} ({motivo_v}, cartera {eur(valor)})")
         if enviado and not dry:
             if todas_cerradas:
-                state["lastValuationDate"] = hoy
+                state["lastValuationDate"] = sesion
                 state["lastStops"] = stops
             if foto_nueva:
                 state["lastFotoAt"] = foto.get("loadedAt")

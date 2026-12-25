@@ -9,6 +9,9 @@
 
 import { cascadeQuote } from "./providerCascade.js";
 
+const APP_NAME = "EMRR 2.0 / Tendencias";
+const ENDPOINT = "FEAR_GREED";
+
 const RATING_LABELS = {
   EXTREME_FEAR: "Miedo Extremo",
   FEAR:         "Miedo",
@@ -213,10 +216,13 @@ export async function handler(req, res) {
     if (!useCnn && componentsAvailable < 4) {
       return res.status(200).json({
         ok: false,
+        app: APP_NAME,
+        endpoint: ENDPOINT,
         status: "NOT_AVAILABLE",
         reason: `CNN no disponible (${cnnResult.reason}) y solo ${componentsAvailable}/7 componentes internos con dato`,
         componentsAvailable,
         timestamp: new Date().toISOString(),
+        timestampUtc: new Date().toISOString(),
       });
     }
     const score  = useCnn ? cnnResult.score  : internalScore;
@@ -225,6 +231,8 @@ export async function handler(req, res) {
 
     res.status(200).json({
       ok: true,
+      app: APP_NAME,
+      endpoint: ENDPOINT,
       score,
       rating,
       label,
@@ -249,8 +257,9 @@ export async function handler(req, res) {
       internalRating,
       componentsAvailable,
       timestamp: new Date().toISOString(),
+      timestampUtc: new Date().toISOString(),
     });
   } catch (err) {
-    res.status(500).json({ ok: false, error: String(err?.message ?? err) });
+    res.status(500).json({ ok: false, app: APP_NAME, endpoint: ENDPOINT, error: String(err?.message ?? err), timestampUtc: new Date().toISOString() });
   }
 }

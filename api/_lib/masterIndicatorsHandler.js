@@ -37,6 +37,8 @@ function isRealApiEnabled() {
   return getEnv().ENABLE_REAL_API_CALLS === "true";
 }
 
+const ENDPOINT = "MASTER_INDICATORS";
+
 function sendJson(response, statusCode, payload) {
   if (response && typeof response.status === "function") {
     return response.status(statusCode).json(payload);
@@ -268,6 +270,9 @@ export async function handler(request, response) {
   if (request.method && request.method !== "GET") {
     return sendJson(response, 405, {
       ok: false,
+      app: "EMRR 2.0 / Tendencias",
+      endpoint: ENDPOINT,
+      timestampUtc: new Date().toISOString(),
       error: "METHOD_NOT_ALLOWED",
       message: "Only GET is allowed for Phase 5 controlled Master Indicators validation.",
     });
@@ -280,6 +285,8 @@ export async function handler(request, response) {
     return sendJson(response, 200, {
       ok: indicators.some((indicator) => indicator.price !== null),
       app: "EMRR 2.0 / Tendencias",
+      endpoint: ENDPOINT,
+      timestampUtc: new Date().toISOString(),
       phase: "5",
       mode: isRealApiEnabled() ? "CONTROLLED_REAL_DATA" : "REAL_API_DISABLED",
       realApiCallsEnabled: isRealApiEnabled(),
@@ -298,6 +305,8 @@ export async function handler(request, response) {
     return sendJson(response, 200, {
       ok: false,
       app: "EMRR 2.0 / Tendencias",
+      endpoint: ENDPOINT,
+      timestampUtc: new Date().toISOString(),
       phase: "5",
       error: String(err?.message ?? err),
       realApiCallsEnabled: isRealApiEnabled(),

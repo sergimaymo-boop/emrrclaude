@@ -14,12 +14,13 @@ import { kvGet } from "./kvStorage.js";
 
 const APP_NAME = "EMRR 2.0 / Optimal2026";
 const OPTIMAL2026_KEY = "optimal2026_v1";
+const ENDPOINT = "OPTIMAL2026";
 
 export async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method !== "GET") {
-    return res.status(405).json({ ok: false, error: "METHOD_NOT_ALLOWED", app: APP_NAME });
+    return res.status(405).json({ ok: false, error: "METHOD_NOT_ALLOWED", app: APP_NAME, endpoint: ENDPOINT, timestampUtc: new Date().toISOString() });
   }
 
   try {
@@ -28,6 +29,7 @@ export async function handler(req, res) {
       return res.status(404).json({
         ok: false,
         app: APP_NAME,
+        endpoint: ENDPOINT,
         error: "NO_DATA",
         message: "Optimal2026 aún no tiene datos. Ejecuta un scan completo (Amplitud de Mercado) para generarlos.",
         timestampUtc: new Date().toISOString(),
@@ -36,12 +38,15 @@ export async function handler(req, res) {
     return res.status(200).json({
       ...data,
       app: APP_NAME,
+      endpoint: ENDPOINT,
       retrievedAtUtc: new Date().toISOString(),
+      timestampUtc: new Date().toISOString(),
     });
   } catch (e) {
     return res.status(500).json({
       ok: false,
       app: APP_NAME,
+      endpoint: ENDPOINT,
       error: "KV_READ_FAILED",
       message: e?.message ?? "Error al leer KV",
       timestampUtc: new Date().toISOString(),

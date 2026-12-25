@@ -276,13 +276,13 @@ async function handleContinue(request, response) {
 
 // ─── last ─────────────────────────────────────────────────────────────────────
 async function handleLast(request, response) {
-  if (request.method !== 'GET') return response.status(405).json({ ok: false, error: 'METHOD_NOT_ALLOWED', app: APP_NAME, endpoint: 'SCAN_SNAPSHOT_LAST' });
+  if (request.method !== 'GET') return response.status(405).json({ ok: false, error: 'METHOD_NOT_ALLOWED', app: APP_NAME, endpoint: 'SCAN_SNAPSHOT_LAST', timestampUtc: new Date().toISOString() });
 
   const snapshot = await loadLastScanSnapshot();
   if (!snapshot) {
     return response.status(404).json({ ok: false, app: APP_NAME, endpoint: 'SCAN_SNAPSHOT_LAST', error: 'NO_STORED_SNAPSHOT', message: 'No completed scan snapshot found.', timestampUtc: new Date().toISOString() });
   }
-  return response.status(200).json({ ...snapshot, app: APP_NAME, endpoint: 'SCAN_SNAPSHOT_LAST', source: 'LAST_SESSION_CACHE', retrievedAtUtc: new Date().toISOString() });
+  return response.status(200).json({ ...snapshot, app: APP_NAME, endpoint: 'SCAN_SNAPSHOT_LAST', source: 'LAST_SESSION_CACHE', retrievedAtUtc: new Date().toISOString(), timestampUtc: new Date().toISOString() });
 }
 
 // ─── main dispatcher ──────────────────────────────────────────────────────────

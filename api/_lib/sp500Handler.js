@@ -15,6 +15,7 @@ import { computeSp500Signal, SP500_PROFILES } from "./sp500Engine.js";
 
 const APP_NAME = "EMRR 2.0 / SP500";
 const SP500_KEY = "sp500_signal_v1";
+const ENDPOINT = "SP500";
 const CACHE_TTL_SECONDS = 6 * 3600;      // se recalcula como mucho cada 6 h
 const FRESH_MS = 3 * 3600 * 1000;        // se sirve de caché si tiene menos de 3 h
 const LOOKBACK_DAYS = 500;               // ≈ 345 sesiones: cubre los 252 del momento
@@ -27,7 +28,7 @@ export async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method !== "GET") {
-    return res.status(405).json({ ok: false, error: "METHOD_NOT_ALLOWED", app: APP_NAME });
+    return res.status(405).json({ ok: false, error: "METHOD_NOT_ALLOWED", app: APP_NAME, endpoint: ENDPOINT, timestampUtc: new Date().toISOString() });
   }
 
   const q = req.query ?? {};
@@ -40,7 +41,7 @@ export async function handler(req, res) {
       const cached = await kvGet(SP500_KEY);
       const age = cached?.computedAtUtc ? Date.now() - Date.parse(cached.computedAtUtc) : Infinity;
       if (cached?.ok && age < FRESH_MS && cached.profile === profile) {
-        return res.status(200).json({ ...cached, app: APP_NAME, servedFrom: "cache", ageMinutes: Math.round(age / 60000), retrievedAtUtc: new Date().toISOString() });
+        return res.status(200).json({ ...cached, app: APP_NAME, endpoint: ENDPOINT, servedFrom: "cache", ageMinutes: Math.round(age / 60000), retrievedAtUtc: new Date().toISOString(), timestampUtc: new Date().toISOString() });
       }
     } catch {
       // una caché ilegible nunca debe tumbar el módulo: se sigue y se recalcula
@@ -52,11 +53,11 @@ export async function handler(req, res) {
   try {
     history = await cascadeHistory("SPY.US", LOOKBACK_DAYS, getEnv());
   } catch (e) {
-    return res.status(502).json({ ok: false, app: APP_NAME, error: "HISTORY_FETCH_FAILED", message: e?.message ?? "Fallo al pedir el histórico", timestampUtc: new Date().toISOString() });
+    return res.status(502).json({ ok: false, app: APP_NAME, endpoint: ENDPOINT, error: "HISTORY_FETCH_FAILED", message: e?.message ?? "Fallo al pedir el histórico", timestampUtc: new Date().toISOString() });
   }
   if (!history?.ok || !Array.isArray(history.bars) || !history.bars.length) {
     return res.status(502).json({
-      ok: false, app: APP_NAME, error: "NO_HISTORY",
+      ok: false, app: APP_NAME, endpoint: ENDPOINT, error: "NO_HISTORY",
       message: "Ningún proveedor devolvió histórico del S&P 500.",
       triedProviders: history?.triedProviders ?? [],
       timestampUtc: new Date().toISOString(),
@@ -73,7 +74,7 @@ export async function handler(req, res) {
 
   if (!signal.ok) {
     return res.status(422).json({
-      ...signal, app: APP_NAME,
+      ...signal, app: APP_NAME, endpoint: ENDPOINT,
       dataProvider: history.provider ?? null,
       timestampUtc: new Date().toISOString(),
     });
@@ -86,5 +87,5 @@ export async function handler(req, res) {
     // si KV falla, la respuesta sigue siendo válida — solo se pierde la caché
   }
 
-  return res.status(200).json({ ...payload, app: APP_NAME, retrievedAtUtc: new Date().toISOString() });
+  return res.status(200).json({ ...payload, app: APP_NAME, endpoint: ENDPOINT, retrievedAtUtc: new Date().toISOString(), timestampUtc: new Date().toISOString() });
 }

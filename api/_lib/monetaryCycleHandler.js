@@ -12,6 +12,8 @@ import { cascadeQuote } from './providerCascade.js';
 import { classifyMonetaryCycle } from './monetaryCycleEngine.js';
 import { kvGet, kvSet } from './kvStorage.js';
 
+const APP_NAME        = 'EMRR 2.0 / Tendencias';
+const ENDPOINT        = 'MONETARY_CYCLE';
 const CACHE_KEY       = 'monetary_cycle_v2';
 const CACHE_TTL_SEC   = 3600; // 1 hora
 const CALL_TIMEOUT_MS = 5000;
@@ -42,6 +44,7 @@ export async function handler(request, response) {
       label: 'Ciclo Neutral', color: '#64748b',
       signals: [], rallyScoreAdjustment: 0, hasData: false,
       reason: 'REAL_API_CALLS_DISABLED',
+      app: APP_NAME, endpoint: ENDPOINT, timestampUtc: new Date().toISOString(),
     });
   }
 
@@ -50,7 +53,7 @@ export async function handler(request, response) {
   if (cached && cached.cachedAtUtc) {
     const ageMs = Date.now() - new Date(cached.cachedAtUtc).getTime();
     if (ageMs < CACHE_TTL_SEC * 1000) {
-      return response.status(200).json({ ...cached, fromCache: true });
+      return response.status(200).json({ ...cached, fromCache: true, app: APP_NAME, endpoint: ENDPOINT, timestampUtc: new Date().toISOString() });
     }
   }
 
@@ -87,5 +90,5 @@ export async function handler(request, response) {
 
   await kvSet(CACHE_KEY, result, CACHE_TTL_SEC);
 
-  return response.status(200).json(result);
+  return response.status(200).json({ ...result, app: APP_NAME, endpoint: ENDPOINT, timestampUtc: new Date().toISOString() });
 }
