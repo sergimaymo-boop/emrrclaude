@@ -1,0 +1,33 @@
+D=2531 tickers=603 SPLIT=1361 (2022-01-03) TOC=2530 bps=20
+
+cad 63: MÍO C0 train 41.32% confirm 54.87% peor 50.19% DDc 36.18%/37.32% full 48.27% DDfull peor 44.20%
+        SUYO C0 train 41.33% confirm 54.87% peor 50.20% DDc 36.18%/37.31% full 48.27% DDfull peor 44.19%
+        MÍO T8 train 44.83% confirm 61.44% peor 55.84% DDc 36.61%/37.90% full 53.31% DDfull peor 46.20%
+        SUYO T8 train 44.84% confirm 61.45% peor 55.84% DDc 36.60%/37.90% full 53.31% DDfull peor 46.20%
+        ventaja confirm MÍA +6.58pp (gana 10/10) SUYA +6.58pp · máx |dif por fase| 0.014pp ‖ train MÍA +3.51pp SUYA +3.51pp · máx |dif| 0.006pp ‖ 2022-25 MÍA +4.75pp SUYA +4.75pp
+
+cad 84: MÍO C0 train 41.95% confirm 52.87% peor 42.89% DDc 36.22%/37.44% full 47.50% DDfull peor 46.07%
+        SUYO C0 train 41.96% confirm 52.87% peor 42.89% DDc 36.22%/37.44% full 47.51% DDfull peor 46.06%
+        MÍO T8 train 45.85% confirm 57.90% peor 46.46% DDc 37.02%/37.82% full 51.97% DDfull peor 46.49%
+        SUYO T8 train 45.86% confirm 57.91% peor 46.46% DDc 37.02%/37.82% full 51.98% DDfull peor 46.50%
+        ventaja confirm MÍA +5.04pp (gana 10/10) SUYA +5.03pp · máx |dif por fase| 0.009pp ‖ train MÍA +3.90pp SUYA +3.90pp · máx |dif| 0.008pp ‖ 2022-25 MÍA +3.84pp SUYA +3.84pp
+        stops C0 38.4 (auto-recompra 13.2) · T8 33.1 (auto-recompra 11.3) · rotación Σ|Δw| C0 39.0 T8 39.6 (veces el patrimonio en 8.8 años)
+
+cad 105: MÍO C0 train 39.02% confirm 51.21% peor 35.31% DDc 36.17%/37.83% full 45.22% DDfull peor 44.85%
+        SUYO C0 train 39.03% confirm 51.21% peor 35.31% DDc 36.17%/37.82% full 45.22% DDfull peor 44.84%
+        MÍO T8 train 42.61% confirm 55.57% peor 39.87% DDc 37.12%/38.76% full 49.17% DDfull peor 45.46%
+        SUYO T8 train 42.62% confirm 55.57% peor 39.87% DDc 37.12%/38.76% full 49.17% DDfull peor 45.45%
+        ventaja confirm MÍA +4.36pp (gana 9/10) SUYA +4.36pp · máx |dif por fase| 0.004pp ‖ train MÍA +3.59pp SUYA +3.59pp · máx |dif| 0.006pp ‖ 2022-25 MÍA +3.27pp SUYA +3.26pp
+
+PESOS C0: 815 revisiones · máx |Σw−1| 1.22e-15 · w mín 4.563% máx 20.000% · nº mín de valores 10 · en el techo 4.5% de los huecos · en el suelo 0.0%
+
+PESOS T8: 815 revisiones · máx |Σw−1| 1.22e-15 · w mín 5.197% máx 25.000% · nº mín de valores 8 · en el techo 3.4% de los huecos · en el suelo 0.0%
+
+VARIANTES (cadencia 84):
+base (opera al cierre de la señal) C0 confirm 52.9% train 41.9% · T8 57.9% / 45.9% ‖ ventaja confirm +5.04pp gana 10/10 [+2.5pp, +7.2pp] · train +3.90pp (8/10) · 2022-25 +3.84pp (10/10) · DDc 36.2% vs 37.0%
+RETRASO 1 día                      C0 confirm 53.2% train 41.1% · T8 56.6% / 45.8% ‖ ventaja confirm +3.37pp gana 9/10 [-1.1pp, +7.8pp] · train +4.71pp (10/10) · 2022-25 +3.24pp (10/10) · DDc 36.1% vs 37.4%
+RETRASO 2 días                     C0 confirm 52.0% train 40.3% · T8 57.6% / 45.6% ‖ ventaja confirm +5.57pp gana 10/10 [+1.0pp, +8.5pp] · train +5.33pp (10/10) · 2022-25 +4.09pp (9/10) · DDc 36.2% vs 37.3%
+precios arrastrados en huecos      C0 confirm 53.5% train 42.0% · T8 58.5% / 45.8% ‖ ventaja confirm +5.01pp gana 10/10 [+2.5pp, +7.1pp] · train +3.76pp (8/10) · 2022-25 +3.81pp (10/10) · DDc 36.2% vs 37.0%
+sin auto-recompra tras stop        C0 confirm 50.3% train 40.1% · T8 55.7% / 44.3% ‖ ventaja confirm +5.40pp gana 10/10 [+1.5pp, +12.5pp] · train +4.11pp (7/10) · 2022-25 +3.97pp (10/10) · DDc 37.1% vs 38.5%
+invertido desde el día 0           C0 confirm 52.9% train 46.2% · T8 57.9% / 50.3% ‖ ventaja confirm +5.04pp gana 10/10 [+2.5pp, +7.2pp] · train +4.09pp (9/10) · 2022-25 +3.84pp (10/10) · DDc 36.2% vs 37.0%
+retraso 1 + arrastre + sin auto    C0 confirm 51.5% train 40.9% · T8 54.5% / 45.5% ‖ ventaja confirm +3.01pp gana 8/10 [-4.7pp, +6.9pp] · train +4.54pp (10/10) · 2022-25 +2.95pp (10/10) · DDc 37.1% vs 38.3%

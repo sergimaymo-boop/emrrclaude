@@ -12,7 +12,7 @@
       "retadores": [
         { "modulo": "rallyTest", "nombre": "H1 momentum robusto a saltos (SINMEJOR / TOPE20)", "gates": "2ce80b0", "resultado": "NO PASA (train y confirmación peores que v1.1)", "estado": "cerrado" },
         { "modulo": "rallyTest", "nombre": "H2 tres tramos escalonados (TRAMOS3)", "gates": "2ce80b0", "resultado": "NO PASA (confirm media -1,7 pp; peor fase de train -1,4 pp; sí baja la dispersión al 57%)", "estado": "cerrado" },
-        { "modulo": "rallyLeaders", "nombre": "T8 top-8 topes [5,25]", "gates": "c212fda", "resultado": "PASA G1-G9 (confirm +5,0 pp a cadencia 84, 10/10; 50 pb; sin 2026; dejar-uno-fuera; intradía 9/10; ventana nueva +1,1 pp)", "estado": "NOMINADO semana 1 de 2" },
+        { "modulo": "rallyLeaders", "nombre": "T8 top-8 topes [5,25]", "gates": "c212fda", "resultado": "PASA G1-G9 (confirm +5,0 pp a cadencia 84, 10/10; 50 pb; sin 2026; dejar-uno-fuera; intradía 9/10; ventana nueva +1,1 pp)", "estado": "NOMINADO semana 1 de 2 · DEBILITADO por la auditoría adversarial" },
         { "modulo": "supreme", "nombre": "recalibración (campeón b200_r21_h1.1 vs 6 retadores)", "resultado": "campeón se mantiene; el retador en observación del 26-ago (b200_r10) no repite; hoy 1.ª victoria de b200_r42 (ruido entre descargas)", "estado": "sin cambios" }
       ]
     }
@@ -26,8 +26,8 @@
         "gatesCommit": "c212fda",
         "victorias": 1,
         "primeraVictoria": "2026-12-25",
-        "paraImplementar": "volver a pasar G1-G9 en la auditoría del 1-ene-2027 con el dataset extendido a esa fecha + auditoría adversarial. Si pasa: motor + textos + cifras del panel + CLAUDE.md en un commit, y scan real.",
-        "auditoriaAdversarial": "pendiente"
+        "paraImplementar": "NO basta con repetir G1-G9 (determinista). El 1-ene-2027 debe pasar gates NUEVOS commiteados antes: batir a C0 escalado a la misma volatilidad (train sin 2020 y confirmación, bootstrap de bloques), dejar fuera los 5 valores que más aportan a la diferencia (≥ +1 pp y 7/10), repetir sin los valores listados después de 2016, 84 fases con un día de retraso, intradía con contabilidad de cartera real, y justificar N=8. Si falla: cerrar como decisión de apetito de riesgo.",
+        "auditoriaAdversarial": "2026-12-25: DEBILITADO. Aritmética confirmada por réplica independiente y sin lookahead, pero: dial de concentración monótono (N=5 68,9% … N=12 49,1% de confirmación; por train saldría 5), frente a C0 con la misma volatilidad +1,6 pp/año (IC95 0,0 a +3,2), cinco valores (WDC, PLTR, MU, VRT, ENR) = 94% de la diferencia, sin los listados después de 2016 la ventaja cae a +2,4 pp (2022-25: +1,1 pp, 5/10), la ventana nueva es ruido y G9 no podía fallar. Detalle en docs/auditoria-semanal/2026-12-25.md §C6."
       }
     ],
     "supreme": [

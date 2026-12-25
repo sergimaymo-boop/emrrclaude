@@ -1,0 +1,47 @@
+
+══════ A. ¿Hay algo más que apalancamiento? bootstrap por bloques (21 sesiones) sobre la media de fases ══════
+confirm 2022→sep-26: beta 1.046 · Sharpe C0 1.380 vs T8 1.424
+   diferencia bruta (log/año) +3.32pp · IC95 [1.35, 5.36] · P(≤0) 0.1%
+   alfa (T8 − beta·C0) anual +1.70pp · IC95 [0.09, 3.30] · P(≤0) 1.8%
+   exceso sobre "C0 apalancado a igual volatilidad" (log/año) +1.63pp · IC95 [0.02, 3.23] · P(≤0) 2.4%
+   ΔSharpe 0.044 · IC95 [0.000, 0.085] · P(≤0) 2.4%
+2018-05→sep-26: beta 1.049 · Sharpe C0 1.378 vs T8 1.416
+   diferencia bruta (log/año) +3.17pp · IC95 [1.33, 5.03] · P(≤0) 0.0%
+   alfa (T8 − beta·C0) anual +1.46pp · IC95 [-0.04, 2.91] · P(≤0) 2.8%
+   exceso sobre "C0 apalancado a igual volatilidad" (log/año) +1.36pp · IC95 [-0.13, 2.82] · P(≤0) 3.6%
+   ΔSharpe 0.038 · IC95 [-0.004, 0.077] · P(≤0) 3.6%
+
+══════ B. RETRASO de 1 día por cadencia y coste (gates G1/G4 re-evaluados) ══════
+20 pb · cad  63 · retraso 1: ventaja confirm +5.80pp gana 8/10 (peor -0.9pp) · 2022-25 +4.13pp gana 8/10 · train +4.99pp (≥−2 en 10/10) · Δcaída +0.55pp
+20 pb · cad  84 · retraso 1: ventaja confirm +3.37pp gana 9/10 (peor -1.1pp) · 2022-25 +3.24pp gana 10/10 · train +4.71pp (≥−2 en 10/10) · Δcaída +1.31pp
+20 pb · cad 105 · retraso 1: ventaja confirm +4.33pp gana 8/10 (peor -0.5pp) · 2022-25 +3.08pp gana 8/10 · train +4.96pp (≥−2 en 10/10) · Δcaída +1.01pp
+50 pb · cad  63 · retraso 1: ventaja confirm +5.70pp gana 8/10 (peor -1.0pp) · 2022-25 +4.05pp gana 8/10 · train +4.89pp (≥−2 en 10/10) · Δcaída +0.55pp
+50 pb · cad  84 · retraso 1: ventaja confirm +3.29pp gana 9/10 (peor -1.1pp) · 2022-25 +3.16pp gana 10/10 · train +4.64pp (≥−2 en 10/10) · Δcaída +1.32pp
+50 pb · cad 105 · retraso 1: ventaja confirm +4.25pp gana 8/10 (peor -0.6pp) · 2022-25 +3.02pp gana 8/10 · train +4.88pp (≥−2 en 10/10) · Δcaída +1.03pp
+84 fases · cad 84 · retraso 1: ventaja confirm media +4.80pp · gana 82/84 · mín -1.34pp · sd 2.45
+
+══════ C. VENTANA NUEVA: detalles ══════
+APH.US difiere en el tramo canónico: 2026-08-24 canon NaN → ext 155.55 | 2026-08-25 canon NaN → ext 158.78 | 2026-08-26 canon NaN → ext 161.34 | 2026-08-27 canon NaN → ext 161.38 | 2026-08-28 canon NaN → ext 157.74 | 2026-08-31 canon NaN → ext 158.55 | 2026-09-01 canon NaN → ext 163.18
+tickers sin barras nuevas: AVB.US, EA.US, EQR.US, MT.PA, HOLN.SW, CPG.LSE
+tickers con <90% de barras nuevas: REC.MI
+MRNA en la ventana: +62.6pp · máx subida diaria +14.2pp
+peso de MRNA a 1-sep-2026 por fase: C0 22/11/20/20/19/18/17/23/22/10 % · T8 28/12/20/21/20/20/18/26/27/11 %
+sin MRNA en el universo: diferencia en la ventana 10 fases -2.45pp (T8 mejor en 2/10) · 84 fases -2.13pp (16/84)
+histórico: diferencia T8−C0 en ventanas de 80 sesiones (media de fases, 404 ventanas solapadas): media +1.43pp · sd 2.21pp · p5 -1.02pp · mín -2.20pp · ventanas con diferencia < −2pp: 0.2% · < 0: 28.2% · ≥ +1,09pp: 44.3%
+
+══════ D. INTRADÍA (G8): qué simulador usa y cifras guardadas ══════
+usa simulate() del lib como referencia: true · menciona 'deriva'/'drift': false · coste por 'turn': true
+   rally-estudio8-intradia.json · pes · C0 vs T8_PROP vs T8_FIX: C0 confirm 49.9% T8 52.3% · ventaja +2.37pp gana 9/10 · train +1.35pp · caída confirm 34.4% vs 35.7%
+   rally-estudio8-intradia.json · opt · C0 vs T8_PROP vs T8_FIX: C0 confirm 50.2% T8 52.5% · ventaja +2.34pp gana 9/10 · train +1.48pp · caída confirm 34.3% vs 35.5%
+   rally-estudio8-intradia-50bp.json · pes · C0 vs T8_PROP vs T8_FIX: C0 confirm 47.6% T8 49.9% · ventaja +2.29pp gana 9/10 · train +1.33pp · caída confirm 34.8% vs 36.0%
+   rally-estudio8-intradia-50bp.json · opt · C0 vs T8_PROP vs T8_FIX: C0 confirm 47.9% T8 50.1% · ventaja +2.26pp gana 9/10 · train +1.46pp · caída confirm 34.7% vs 35.8%
+
+══════ E. PROXY del sesgo de pertenencia: solo EE. UU. y filtro de liquidez CONOCIDA EN CADA FECHA (volumen en $ de 63 sesiones) ══════
+tickers EE. UU.: 335 de 603
+universo completo (referencia)               C0 train 41.9% confirm 52.9% · T8 confirm 57.9% ‖ ventaja confirm +5.04pp gana 10/10 (peor +2.5pp) · 2022-25 +3.84pp (10/10) · train +3.90pp (8/10)
+solo EE. UU.                                 C0 train 41.7% confirm 50.9% · T8 confirm 55.4% ‖ ventaja confirm +4.52pp gana 9/10 (peor -0.6pp) · 2022-25 +2.79pp (8/10) · train +3.01pp (9/10)
+solo Europa                                  C0 train 9.0% confirm NaN% · T8 confirm NaN% ‖ ventaja confirm NaNpp gana 6/10 (peor NaNpp) · 2022-25 +1.46pp (7/10) · train +1.83pp (9/10)
+EE. UU. · 50% más negociado en la fecha      C0 train 34.5% confirm 45.5% · T8 confirm 50.3% ‖ ventaja confirm +4.75pp gana 10/10 (peor +1.5pp) · 2022-25 +3.27pp (10/10) · train +3.64pp (9/10)
+EE. UU. · 33% más negociado en la fecha      C0 train 29.3% confirm 43.3% · T8 confirm 48.0% ‖ ventaja confirm +4.70pp gana 10/10 (peor +2.1pp) · 2022-25 +3.28pp (10/10) · train +2.70pp (9/10)
+EE. UU. · 25% más negociado en la fecha      C0 train 30.7% confirm 41.8% · T8 confirm 44.9% ‖ ventaja confirm +3.11pp gana 9/10 (peor -0.0pp) · 2022-25 +1.49pp (7/10) · train +4.10pp (10/10)
+solo valores con historia desde ago-2016 (562) C0 train 30.7% confirm 32.9% · T8 confirm 35.4% ‖ ventaja confirm +2.42pp gana 10/10 (peor +0.4pp) · 2022-25 +1.11pp (5/10) · train +3.69pp (9/10)

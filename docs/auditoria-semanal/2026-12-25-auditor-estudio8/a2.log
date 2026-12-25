@@ -1,0 +1,123 @@
+
+══════ 3. DIAL DE CONCENTRACIÓN: topN con topes proporcionales [40/N, 200/N] · 10 fases · cadencia 84 · 20 pb ══════
+N=5 [8.0,40.0]   train 52.3% | confirm 68.9% (peor 55.6%; 50pb 66.5%; 22-25 54.9%) | 10a 63.7% | caída confirm 38.3%/41.1% · 10a peor 50.1% · 2020 43.6%/50.1% | vol confirm 42.2% 10a 40.9% | 2022 -15.7% | Sharpe c 1.452 10a 1.409 | CAGR/caída c 1.80 10a 1.44 | CAGR/vol c 1.63
+N=6 [6.7,33.3]   train 48.6% | confirm 64.7% (peor 54.5%; 50pb 62.4%; 22-25 51.7%) | 10a 59.6% | caída confirm 37.6%/38.9% · 10a peor 48.3% · 2020 43.2%/48.3% | vol confirm 40.7% 10a 39.3% | 2022 -14.9% | Sharpe c 1.428 10a 1.386 | CAGR/caída c 1.72 10a 1.37 | CAGR/vol c 1.59
+N=7 [5.7,28.6]   train 48.1% | confirm 61.1% (peor 50.3%; 50pb 58.8%; 22-25 48.2%) | 10a 57.4% | caída confirm 37.5%/38.3% · 10a peor 47.4% · 2020 42.3%/47.4% | vol confirm 39.6% 10a 38.1% | 2022 -14.5% | Sharpe c 1.402 10a 1.382 | CAGR/caída c 1.63 10a 1.35 | CAGR/vol c 1.54
+N=8 [5.0,25.0]   train 45.9% | confirm 57.9% (peor 46.5%; 50pb 55.7%; 22-25 45.3%) | 10a 54.5% | caída confirm 37.0%/37.8% · 10a peor 46.5% · 2020 41.8%/46.5% | vol confirm 38.3% 10a 36.9% | 2022 -13.4% | Sharpe c 1.382 10a 1.364 | CAGR/caída c 1.56 10a 1.30 | CAGR/vol c 1.51
+N=9 [4.4,22.2]   train 44.3% | confirm 54.9% (peor 44.5%; 50pb 52.8%; 22-25 42.9%) | 10a 52.1% | caída confirm 36.8%/37.8% · 10a peor 46.4% · 2020 41.2%/46.4% | vol confirm 37.4% 10a 35.9% | 2022 -14.3% | Sharpe c 1.357 10a 1.348 | CAGR/caída c 1.49 10a 1.26 | CAGR/vol c 1.47
+N=10 [4.0,20.0]  train 41.9% | confirm 52.9% (peor 42.9%; 50pb 50.8%; 22-25 41.5%) | 10a 49.8% | caída confirm 36.2%/37.4% · 10a peor 46.1% · 2020 40.5%/46.1% | vol confirm 36.5% 10a 35.0% | 2022 -13.6% | Sharpe c 1.346 10a 1.331 | CAGR/caída c 1.46 10a 1.23 | CAGR/vol c 1.45
+N=12 [3.3,16.7]  train 38.3% | confirm 49.1% (peor 40.4%; 50pb 47.1%; 22-25 39.3%) | 10a 45.9% | caída confirm 35.3%/36.8% · 10a peor 43.6% · 2020 40.1%/43.6% | vol confirm 34.8% 10a 33.4% | 2022 -12.8% | Sharpe c 1.323 10a 1.300 | CAGR/caída c 1.39 10a 1.14 | CAGR/vol c 1.41
+N=15 [2.7,13.3]  train 34.0% | confirm 44.9% (peor 36.8%; 50pb 43.0%; 22-25 36.3%) | 10a 41.4% | caída confirm 33.7%/34.8% · 10a peor 42.6% · 2020 39.3%/42.6% | vol confirm 32.7% 10a 31.5% | 2022 -12.9% | Sharpe c 1.297 10a 1.260 | CAGR/caída c 1.33 10a 1.06 | CAGR/vol c 1.37
+— descomposición (¿es N o son los topes?) —
+N=10 [4,25]      train 42.8% | confirm 53.6% (peor 43.3%; 50pb 51.5%; 22-25 42.0%) | 10a 50.6% | caída confirm 36.4%/37.4% · 10a peor 46.3% · 2020 40.8%/46.3% | vol confirm 36.7% 10a 35.3% | 2022 -13.6% | Sharpe c 1.354 10a 1.338 | CAGR/caída c 1.47 10a 1.24 | CAGR/vol c 1.46
+N=10 [4,100]     train 42.9% | confirm 53.7% (peor 43.3%; 50pb 51.6%; 22-25 42.1%) | 10a 50.7% | caída confirm 36.4%/37.4% · 10a peor 46.3% · 2020 40.9%/46.3% | vol confirm 36.7% 10a 35.4% | 2022 -13.6% | Sharpe c 1.355 10a 1.338 | CAGR/caída c 1.48 10a 1.24 | CAGR/vol c 1.46
+N=8 [5,20]       train 44.1% | confirm 56.6% (peor 44.7%; 50pb 54.4%; 22-25 44.5%) | 10a 52.9% | caída confirm 36.7%/37.7% · 10a peor 45.8% · 2020 41.6%/45.8% | vol confirm 38.0% 10a 36.4% | 2022 -13.2% | Sharpe c 1.369 10a 1.349 | CAGR/caída c 1.54 10a 1.27 | CAGR/vol c 1.49
+N=8 [4,20]FIX    train 44.1% | confirm 56.6% (peor 44.7%; 50pb 54.4%; 22-25 44.5%) | 10a 52.9% | caída confirm 36.7%/37.7% · 10a peor 45.8% · 2020 41.6%/45.8% | vol confirm 38.0% 10a 36.4% | 2022 -13.2% | Sharpe c 1.369 10a 1.349 | CAGR/caída c 1.54 10a 1.27 | CAGR/vol c 1.49
+N=8 iguales      train 38.8% | confirm 49.7% (peor 36.6%; 50pb 47.6%; 22-25 39.5%) | 10a 46.4% | caída confirm 35.8%/37.4% · 10a peor 44.7% · 2020 40.5%/44.7% | vol confirm 36.3% 10a 34.6% | 2022 -13.2% | Sharpe c 1.287 10a 1.275 | CAGR/caída c 1.39 10a 1.15 | CAGR/vol c 1.37
+N=10 iguales     train 34.9% | confirm 44.6% (peor 34.1%; 50pb 42.6%; 22-25 35.7%) | 10a 41.7% | caída confirm 34.6%/36.2% · 10a peor 44.7% · 2020 39.2%/44.7% | vol confirm 34.1% 10a 32.5% | 2022 -13.2% | Sharpe c 1.248 10a 1.235 | CAGR/caída c 1.29 10a 1.06 | CAGR/vol c 1.31
+N=5 iguales      train 46.3% | confirm 62.0% (peor 49.0%; 50pb 59.7%; 22-25 50.7%) | 10a 56.9% | caída confirm 37.8%/40.0% · 10a peor 48.3% · 2020 43.0%/48.3% | vol confirm 40.7% 10a 38.8% | 2022 -16.0% | Sharpe c 1.384 10a 1.353 | CAGR/caída c 1.64 10a 1.31 | CAGR/vol c 1.52
+
+══════ 3b. ¿T8 = C0 apalancado? regresión de retornos diarios T8 sobre C0 (confirmación y 10 años, por fase) ══════
+confirm: beta 1.045 · correlación 0.9934 · alfa anual +1.76pp (t ingenua media 0.87; rango alfa [-0.8pp, +3.0pp]) · vol T8/C0 1.052 · C0 apalancado a la vol de T8: CAGR 55.7% vs T8 57.9% → exceso de T8 sobre "C0 apalancado" +2.24pp (gana 9/10)
+10 años: beta 1.047 · correlación 0.9923 · alfa anual +1.60pp (t ingenua media 1.06; rango alfa [-0.8pp, +3.3pp]) · vol T8/C0 1.055 · C0 apalancado a la vol de T8: CAGR 52.6% vs T8 54.5% → exceso de T8 sobre "C0 apalancado" +1.89pp (gana 9/10)
+
+══════ 3c. Rentabilidad a 84 sesiones por PUESTO del ranking m9 (todas las fechas cada 5 sesiones, sin stops) ══════
+train   media por puesto 1..15: 27.6 22.8 10.2 11.9 13.6 5.7 9.9 7.9 6.4 7.4 9.1 7.0 7.1 5.6 5.2  | n=204
+        mediana            : 17.1 13.4 3.7 9.9 8.6 4.5 6.5 6.0 6.1 4.4 6.1 6.1 5.4 5.6 5.1
+        media puestos 1-8 13.7% · 9-10 6.9% · 11-12 8.0% · 13-15 5.9%
+confirm media por puesto 1..15: 32.9 25.8 23.8 15.1 15.2 12.6 12.2 10.6 11.5 13.4 9.5 9.5 9.1 8.9 9.9  | n=217
+        mediana            : 22.5 18.5 18.0 8.3 12.3 8.4 7.4 6.3 6.7 9.7 9.2 7.7 6.7 6.7 7.0
+        media puestos 1-8 18.5% · 9-10 12.4% · 11-12 9.5% · 13-15 9.3%
+
+══════ 4. CALENDARIO ══════
+(a) LAS 84 fases posibles, cadencia 84         cf  : gana 81/84 · media +4.94pp · mediana +5.15pp · sd 2.39 · mín -1.57pp · p10 +1.96pp · p25 +3.36pp · máx +11.00pp
+(a) LAS 84 fases posibles, cadencia 84         cf25: gana 80/84 · media +3.80pp · mediana +3.73pp · sd 2.48 · mín -1.69pp · p10 +0.50pp · p25 +1.90pp · máx +9.37pp
+(a) LAS 84 fases posibles, cadencia 84         tr  : gana 80/84 · media +4.40pp · mediana +4.81pp · sd 2.49 · mín -4.87pp · p10 +1.21pp · p25 +3.05pp · máx +8.60pp
+                                               Δcaída confirm: media +0.94pp · máx +4.22pp
+     fases con ventaja confirm ≤ +1pp: 263:-0.7pp 267:-0.2pp 279:+0.7pp 319:-1.6pp
+(b) 30 arranques aleatorios [260,420], cad 84  cf  : gana 27/30 · media +4.89pp · mediana +5.66pp · sd 2.94 · mín -0.75pp · p10 +1.03pp · p25 +2.72pp · máx +8.79pp
+(b) 30 arranques aleatorios [260,420], cad 84  cf25: gana 27/30 · media +4.05pp · mediana +4.72pp · sd 2.79 · mín -1.69pp · p10 +0.22pp · p25 +2.57pp · máx +8.69pp
+(b) 30 arranques aleatorios [260,420], cad 84  tr  : gana 28/30 · media +3.75pp · mediana +3.87pp · sd 2.23 · mín -3.95pp · p10 +2.26pp · p25 +3.05pp · máx +8.60pp
+                                               Δcaída confirm: media +0.97pp · máx +2.14pp
+(c) 30 arranques + cadencia fija aleatoria 63-105 cf  : gana 30/30 · media +5.86pp · mediana +6.29pp · sd 2.17 · mín +1.54pp · p10 +1.94pp · p25 +4.73pp · máx +9.38pp
+(c) 30 arranques + cadencia fija aleatoria 63-105 cf25: gana 30/30 · media +4.48pp · mediana +4.98pp · sd 1.68 · mín +0.60pp · p10 +2.10pp · p25 +3.32pp · máx +7.82pp
+(c) 30 arranques + cadencia fija aleatoria 63-105 tr  : gana 28/30 · media +4.38pp · mediana +3.97pp · sd 2.60 · mín -1.44pp · p10 +2.38pp · p25 +2.67pp · máx +9.04pp
+                                               Δcaída confirm: media +0.93pp · máx +4.22pp
+(d) 30 arranques + intervalos IRREGULARES 63-105 cf  : gana 29/30 · media +5.16pp · mediana +5.09pp · sd 2.43 · mín -0.06pp · p10 +1.96pp · p25 +3.58pp · máx +10.28pp
+(d) 30 arranques + intervalos IRREGULARES 63-105 cf25: gana 28/30 · media +3.49pp · mediana +3.42pp · sd 2.36 · mín -1.74pp · p10 +0.98pp · p25 +2.43pp · máx +10.17pp
+(d) 30 arranques + intervalos IRREGULARES 63-105 tr  : gana 28/30 · media +3.69pp · mediana +3.81pp · sd 2.18 · mín -1.48pp · p10 +1.00pp · p25 +2.65pp · máx +8.64pp
+                                               Δcaída confirm: media +0.91pp · máx +4.22pp
+(e) por cadencia (10 fases c/u): cadencia → ventaja confirm media (gana/10) · train media
+    42: +6.6pp (10) tr +4.1pp | 49: +8.0pp (10) tr +5.3pp | 56: +7.0pp (10) tr +3.8pp | 63: +6.6pp (10) tr +3.5pp | 70: +6.0pp (10) tr +3.8pp | 77: +5.6pp (10) tr +4.7pp | 84: +5.0pp (10) tr +3.9pp | 91: +5.7pp (10) tr +4.0pp | 98: +6.6pp (10) tr +4.1pp | 105: +4.4pp (9) tr +3.6pp | 112: +4.6pp (10) tr +3.5pp | 119: +4.0pp (10) tr +4.6pp | 126: +5.9pp (10) tr +4.3pp
+
+══════ 5a. DEJAR FUERA POR AÑO (10 fases, cadencia 84): suma de la diferencia logarítmica diaria T8−C0 ══════
+confirm 2022: aportación del año +0.15pp (log; positiva en 5/10 fases; 250 sesiones) → ventaja anual SIN ese año +4.07pp · positiva en 10/10 · peor fase +2.10pp
+confirm 2023: aportación del año +1.45pp (log; positiva en 5/10 fases; 250 sesiones) → ventaja anual SIN ese año +3.71pp · positiva en 10/10 · peor fase +1.64pp
+confirm 2024: aportación del año +4.72pp (log; positiva en 10/10 fases; 252 sesiones) → ventaja anual SIN ese año +2.82pp · positiva en 10/10 · peor fase +1.12pp
+confirm 2025: aportación del año +4.31pp (log; positiva en 9/10 fases; 250 sesiones) → ventaja anual SIN ese año +2.93pp · positiva en 10/10 · peor fase +1.58pp
+confirm 2026: aportación del año +4.36pp (log; positiva en 10/10 fases; 167 sesiones) → ventaja anual SIN ese año +2.67pp · positiva en 10/10 · peor fase +0.22pp
+train 2017: aportación del año +0.02pp (log; positiva en 1/10 fases; 8 sesiones) → ventaja anual SIN ese año +2.95pp · positiva en 8/10 · peor fase -3.65pp
+train 2018: aportación del año +0.28pp (log; positiva en 5/10 fases; 251 sesiones) → ventaja anual SIN ese año +3.68pp · positiva en 9/10 · peor fase -2.79pp
+train 2019: aportación del año +2.81pp (log; positiva en 9/10 fases; 252 sesiones) → ventaja anual SIN ese año +3.01pp · positiva en 9/10 · peor fase -6.92pp
+train 2020: aportación del año +8.68pp (log; positiva en 10/10 fases; 253 sesiones) → ventaja anual SIN ese año +0.97pp · positiva en 7/10 · peor fase -5.02pp
+train 2021: aportación del año -0.17pp (log; positiva en 6/10 fases; 252 sesiones) → ventaja anual SIN ese año +4.03pp · positiva en 9/10 · peor fase -0.05pp
+
+══════ 5b. DEJAR FUERA POR TICKER ══════
+20 más seleccionados por C0 (ventaja confirm media · gana/10 · peor fase · 22-25 · train):
+   sin NVDA.US     (82 sel) +5.08pp · 10/10 · +2.81pp · +3.90pp · +4.27pp
+   sin AMD.US      (65 sel) +4.65pp · 9/10 · -0.90pp · +3.83pp · +4.37pp
+   sin MRNA.US     (59 sel) +4.65pp · 10/10 · +1.56pp · +3.72pp · +4.53pp
+   sin RHM.XETRA   (59 sel) +4.21pp · 10/10 · +2.86pp · +3.08pp · +3.90pp
+   sin PLTR.US     (58 sel) +3.73pp · 9/10 · -0.68pp · +2.52pp · +3.86pp
+   sin TTD.US      (57 sel) +4.84pp · 10/10 · +2.23pp · +3.63pp · +3.69pp
+   sin TSLA.US     (54 sel) +4.85pp · 10/10 · +2.49pp · +3.64pp · +2.98pp
+   sin VRT.US      (54 sel) +4.32pp · 9/10 · -0.51pp · +3.25pp · +3.90pp
+   sin AXON.US     (51 sel) +4.83pp · 10/10 · +1.67pp · +3.61pp · +4.30pp
+   sin RR.LSE      (51 sel) +4.32pp · 10/10 · +1.98pp · +3.25pp · +3.89pp
+   sin DVN.US      (50 sel) +3.69pp · 10/10 · +1.72pp · +2.41pp · +3.41pp
+   sin CRWD.US     (47 sel) +5.00pp · 10/10 · +0.87pp · +3.80pp · +3.99pp
+   sin DXCM.US     (45 sel) +4.90pp · 10/10 · +1.14pp · +3.69pp · +4.29pp
+   sin ENR.XETRA   (43 sel) +4.35pp · 10/10 · +1.65pp · +3.33pp · +3.90pp
+   sin ARGX.BR     (43 sel) +4.81pp · 10/10 · +2.44pp · +3.59pp · +3.83pp
+   sin FRES.LSE    (37 sel) +4.78pp · 10/10 · +2.41pp · +3.20pp · +4.02pp
+   sin FTNT.US     (35 sel) +4.86pp · 10/10 · +2.68pp · +3.68pp · +4.32pp
+   sin MU.US       (35 sel) +4.84pp · 10/10 · +0.46pp · +3.84pp · +4.29pp
+   sin VST.US      (35 sel) +5.25pp · 10/10 · +2.75pp · +4.09pp · +3.90pp
+   sin FSLR.US     (33 sel) +4.90pp · 10/10 · +2.51pp · +3.70pp · +4.14pp
+   → mínimo +3.69pp (DVN.US) · ≥+1pp en 20/20 · ≥+2pp en 20/20
+Atribución aritmética de la diferencia en confirmación (suma de w·r diario, media de fases): total +18.3pp en 4.64 años
+   mayores contribuyentes a T8−C0: WDC +5.5pp · PLTR +4.5pp · MU +2.8pp · VRT +2.7pp · ENR.XETRA +1.8pp · FRES.LSE +1.7pp · NVDA +1.2pp · DVN +1.2pp · VST +1.0pp · RR.LSE +0.9pp · RHM.XETRA +0.8pp · UCG.MI +0.8pp
+   mayores detractores: RCL -1.2pp · HWM -0.7pp · AMD -0.7pp · VLO -0.6pp · DDOG -0.5pp · CRWD -0.5pp · UNI.MI -0.5pp · FICO -0.5pp
+   los 3 primeros suman +12.8pp · los 5 primeros +17.2pp · positivos 63 tickers / negativos 76
+   mayores contribuyentes al nivel de C0: PLTR +27pp · WDC +24pp · MU +23pp · VRT +23pp · ENR.XETRA +21pp · RR.LSE +13pp · FRES.LSE +13pp · VST +12pp
+   SIN los 1 mayores contribuyentes a la diferencia (WDC): ventaja confirm +4.53pp · gana 10/10 · peor +0.41pp · 22-25 +3.48pp · train +3.93pp
+   SIN los 2 mayores contribuyentes a la diferencia (WDC,PLTR): ventaja confirm +3.46pp · gana 9/10 · peor -1.42pp · 22-25 +2.16pp · train +3.88pp
+   SIN los 3 mayores contribuyentes a la diferencia (WDC,PLTR,MU): ventaja confirm +3.36pp · gana 9/10 · peor -2.88pp · 22-25 +2.41pp · train +4.27pp
+   SIN los 5 mayores contribuyentes a la diferencia (WDC,PLTR,MU,VRT,ENR.XETRA): ventaja confirm +1.91pp · gana 7/10 · peor -4.33pp · 22-25 +1.18pp · train +4.27pp
+   SIN los 8 mayores contribuyentes a la diferencia (WDC,PLTR,MU,VRT,ENR.XETRA,FRES.LSE,NVDA,DVN): ventaja confirm +1.29pp · gana 8/10 · peor -2.61pp · 22-25 +0.55pp · train +3.91pp
+   SIN los 10 mayores contribuyentes a la diferencia (WDC,PLTR,MU,VRT,ENR.XETRA,FRES.LSE,NVDA,DVN,VST,RR.LSE): ventaja confirm -0.46pp · gana 2/10 · peor -4.71pp · 22-25 -1.17pp · train +3.90pp
+   sin WDC.US     solo: +4.53pp · 10/10 · peor +0.41pp
+   sin PLTR.US    solo: +3.73pp · 9/10 · peor -0.68pp
+   sin MU.US      solo: +4.84pp · 10/10 · peor +0.46pp
+   sin VRT.US     solo: +4.32pp · 9/10 · peor -0.51pp
+   sin ENR.XETRA  solo: +4.35pp · 10/10 · peor +1.65pp
+   sin FRES.LSE   solo: +4.78pp · 10/10 · peor +2.41pp
+
+══════ 5c. DEJAR FUERA POR EVENTO (días) ══════
+   sin los  0 mejores días de la diferencia (por fase): media anual +3.23pp · positiva en 10/10 · peor fase +1.56pp
+   sin los  3 mejores días de la diferencia (por fase): media anual +2.36pp · positiva en 10/10 · peor fase +0.73pp
+   sin los  5 mejores días de la diferencia (por fase): media anual +1.93pp · positiva en 10/10 · peor fase +0.25pp
+   sin los 10 mejores días de la diferencia (por fase): media anual +1.01pp · positiva en 9/10 · peor fase -0.78pp
+   sin los 20 mejores días de la diferencia (por fase): media anual -0.48pp · positiva en 4/10 · peor fase -2.24pp
+   sin los 40 mejores días de la diferencia (por fase): media anual -2.91pp · positiva en 0/10 · peor fase -4.64pp
+   recortando 5 mejores Y 5 peores: media anual +3.43pp · positiva en 10/10
+   recortando 10 mejores Y 10 peores: media anual +3.44pp · positiva en 10/10
+   recortando 20 mejores Y 20 peores: media anual +3.50pp · positiva en 10/10
+   10 mejores días (media de fases): 2023-05-12 +0.76pp · 2026-06-15 +0.72pp · 2025-04-09 +0.60pp · 2026-01-06 +0.59pp · 2025-02-04 +0.55pp · 2026-07-30 +0.55pp · 2025-01-28 +0.51pp · 2026-01-28 +0.50pp · 2026-03-17 +0.50pp · 2024-07-31 +0.49pp
+   10 peores días: 2025-01-27 -1.00pp · 2025-06-27 -0.70pp · 2024-07-24 -0.61pp · 2025-08-19 -0.60pp · 2026-01-30 -0.59pp · 2025-02-19 -0.57pp · 2023-04-28 -0.56pp · 2025-02-24 -0.55pp · 2026-06-05 -0.53pp · 2026-01-07 -0.49pp
+   total medio +15.0pp (log, 4.64 años) · días positivos 632/1169 · mediana diaria 1.04 pb · sin los 10 mejores días COMUNES +1.98pp/año · sin los 20 +1.04pp/año
+   correlación media entre fases de la diferencia diaria: 0.229 → n efectivo ≈ 3.3 de 10
+   bootstrap por bloques de 21 sesiones (confirm, diferencia media de fases): mediana +3.21pp/año · IC95 [+1.12pp, +5.23pp] · P(≤0) = 0.1%
+   bootstrap por bloques de 63 sesiones (confirm, diferencia media de fases): mediana +3.16pp/año · IC95 [+1.22pp, +5.29pp] · P(≤0) = 0.0%
+   bootstrap bloques 21 (2018→2026 completo): mediana +3.09pp/año · IC95 [+1.31pp, +4.94pp] · P(≤0) = 0.1%
+   bootstrap bloques 63 (2018→2026 completo): mediana +3.02pp/año · IC95 [+1.29pp, +4.90pp] · P(≤0) = 0.0%

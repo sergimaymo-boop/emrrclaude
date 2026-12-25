@@ -1,0 +1,19 @@
+canon D=2531 (2026-09-01) · extendido D=2611 (2026-12-24) · sesiones nuevas 80 · tickers 603 vs 603
+integridad tramo canónico: 7 precios distintos y 7 m9 distintos de 1526193 · tickers afectados: APH.US
+barras nuevas: 6 tickers sin ninguna barra nueva · 1 con <90% de las sesiones · saltos diarios >35%: ninguno
+contexto ventana: SPY -2.3pp · universo equiponderado +2.0pp
+
+VENTANA NUEVA (cadencia 84 salvo indicación):
+10 fases canónicas (estudio: +1,1pp, 7/10) C0 +2.6pp (peor -3.6pp) · T8 +3.7pp (peor -2.8pp) · dif +1.09pp · T8 mejor en 7/10 · rango [-4.9pp, +4.4pp] · caída ventana 32.4% vs 32.4% · vol 50.7% vs 53.3%
+   por fase: 260: C0 +6.7pp T8 +8.5pp (+1.8pp) | 270: C0 +4.5pp T8 +6.0pp (+1.5pp) | 280: C0 +3.3pp T8 -1.6pp (-4.9pp) | 290: C0 -0.7pp T8 +2.4pp (+3.1pp) | 300: C0 -3.6pp T8 -2.8pp (+0.8pp) | 310: C0 -3.4pp T8 -1.4pp (+2.0pp) | 320: C0 +1.2pp T8 +0.6pp (-0.6pp) | 330: C0 +9.5pp T8 +8.1pp (-1.4pp) | 340: C0 +1.7pp T8 +5.9pp (+4.2pp) | 350: C0 +6.6pp T8 +11.0pp (+4.4pp)
+las 84 fases posibles                    C0 +1.4pp (peor -9.2pp) · T8 +1.6pp (peor -14.1pp) · dif +0.20pp · T8 mejor en 56/84 · rango [-12.0pp, +10.9pp] · caída ventana 32.1% vs 32.8% · vol 50.6% vs 53.3%
+10 fases · retraso 1 día                 C0 +1.9pp (peor -3.5pp) · T8 +1.8pp (peor -14.9pp) · dif -0.09pp · T8 mejor en 7/10 · rango [-12.4pp, +5.7pp] · caída ventana 32.4% vs 33.7% · vol 51.3% vs 54.1%
+10 fases · cadencia 63                   C0 +3.9pp (peor -1.6pp) · T8 +4.3pp (peor -0.6pp) · dif +0.43pp · T8 mejor en 6/10 · rango [-3.8pp, +3.8pp] · caída ventana 31.8% vs 32.1% · vol 50.2% vs 52.9%
+10 fases · cadencia 105                  C0 +0.5pp (peor -5.4pp) · T8 +1.4pp (peor -2.7pp) · dif +0.82pp · T8 mejor en 7/10 · rango [-4.4pp, +4.6pp] · caída ventana 32.1% vs 33.1% · vol 51.7% vs 54.5%
+10 fases · 50 pb                         C0 +2.1pp (peor -4.1pp) · T8 +3.2pp (peor -3.4pp) · dif +1.10pp · T8 mejor en 7/10 · rango [-4.9pp, +4.4pp] · caída ventana 32.6% vs 32.6% · vol 50.7% vs 53.3%
+
+revisiones dentro de la ventana por fase (cad 84): 260:— | 270:2026-09-14 | 280:2026-09-28 | 290:2026-10-12 | 300:2026-10-26 | 310:2026-11-09 | 320:2026-11-23 | 330:2026-12-08 | 340:2026-12-22 | 350:2026-09-08
+atribución de la diferencia en la ventana (media de fases): MRNA +2.27pp · LRCX +0.37pp · DDOG +0.29pp · MPC +0.11pp · PANW +0.10pp · HUM +0.06pp … DELL -0.13pp · KEYS -0.16pp · MU -0.17pp · AMD -0.21pp · WDC -0.25pp · FTNT -0.53pp
+aportación al nivel de C0 en la ventana: MRNA +12.7pp · PANW +4.4pp · CRWD +0.5pp · AMD +0.4pp · HUM +0.4pp · FTNT +0.2pp … MU -4.2pp · WDC -3.2pp · DELL -1.2pp · INTC -0.9pp · LRCX -0.6pp · MPC -0.6pp
+correlación media entre fases de la diferencia diaria en la ventana: 0.402 → n efectivo ≈ 2.2 · t diaria ingenua de la diferencia media 0.43 (80 sesiones) · error típico de la diferencia de la ventana ≈ +2.43pp
+confirmación extendida 2022 → 24-dic-2026: ventaja media +4.91pp · gana 10/10 (hasta 1-sep: +5.04pp)

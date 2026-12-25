@@ -1,0 +1,12 @@
+días (desde la sesión 260) en que <80% de los 268 valores europeos tienen barra: 65 de 2271 (2.9%) · p.ej. 2025-08-25(71%) 2025-12-24(65%) 2025-12-26(0%) 2025-12-31(65%) 2026-04-06(0%) 2026-05-01(28%) 2026-05-04(71%) 2026-08-31(71%)
+revisiones del estudio (30 celdas) que caen en uno de esos días: 17 → 63/280:2025-12-24(65%) 63/290:2019-10-03(80%) 63/290:2022-01-03(69%) 63/310:2024-05-06(71%) 63/330:2020-08-31(66%) 84/260:2025-12-26(0%) 84/270:2023-05-08(70%) 84/290:2019-10-03(80%) 84/290:2022-06-03(69%) 84/330:2018-04-02(0%) 84/350:2019-05-01(28%) 84/350:2021-08-30(68%) 105/260:2025-12-26(0%) 105/310:2021-12-31(62%) 105/310:2022-06-02(69%) 105/330:2018-05-01(28%) 105/330:2019-12-31(60%)
+base                                                 cad 63: C0 confirm 54.9% · ventaja +6.58pp (10/10, peor +3.4pp) · 22-25 +4.75pp (10/10) · train +3.51pp
+base                                                 cad 84: C0 confirm 52.9% · ventaja +5.04pp (10/10, peor +2.5pp) · 22-25 +3.84pp (10/10) · train +3.90pp
+base                                                 cad 105: C0 confirm 51.2% · ventaja +4.36pp (9/10, peor -0.3pp) · 22-25 +3.27pp (8/10) · train +3.59pp
+candidatos con último cierre (arrastre ≤4 sesiones)  cad 63: C0 confirm 55.7% · ventaja +6.47pp (10/10, peor +3.3pp) · 22-25 +4.61pp (10/10) · train +3.46pp
+candidatos con último cierre (arrastre ≤4 sesiones)  cad 84: C0 confirm 53.8% · ventaja +5.04pp (10/10, peor +2.2pp) · 22-25 +3.65pp (10/10) · train +3.76pp
+candidatos con último cierre (arrastre ≤4 sesiones)  cad 105: C0 confirm 51.9% · ventaja +4.33pp (9/10, peor -0.1pp) · 22-25 +3.32pp (7/10) · train +3.34pp
+por año natural (media de fases ya invertidas): 2018: C0 +15.0pp T8 +16.6pp (dif +1.6pp; gana 1/1) | 2019: C0 +61.5pp T8 +66.1pp (dif +4.6pp; gana 9/10) | 2020: C0 +114.3pp T8 +133.9pp (dif +19.6pp; gana 10/10) | 2021: C0 +33.4pp T8 +33.5pp (dif +0.1pp; gana 6/10) | 2022: C0 -14.6pp T8 -14.6pp (dif -0.1pp; gana 4/10) | 2023: C0 +41.7pp T8 +43.6pp (dif +1.9pp; gana 5/10) | 2024: C0 +99.4pp T8 +109.2pp (dif +9.8pp; gana 10/10) | 2025: C0 +63.9pp T8 +71.0pp (dif +7.1pp; gana 9/10) | 2026: C0 +80.5pp T8 +88.6pp (dif +8.1pp; gana 10/10)
+bloques de 21 sesiones (2018-05→sep-26): C0 al alza → n=69 · C0 +8.63pp · T8 +9.19pp · dif +0.56pp · T8 mejor en 52/69 · captura 1.065
+                                          C0 a la baja → n=30 · C0 -6.94pp · T8 -7.19pp · dif -0.25pp · T8 mejor en 10/30 · captura 1.036
+   en los 10 peores bloques de C0: C0 -14.18pp · T8 -14.25pp · T8 peor en 6/10
