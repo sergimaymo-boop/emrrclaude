@@ -567,8 +567,15 @@ def informe_valoracion(filas, review, eurusd, foto, estado_prev, calidad, cabece
         if saltado(f):
             L.append(f"   {f['ticker']:<5} trailing saltado: sin suelo vigente (hoy {pct(f['sobre_coste'])} sobre coste)")
             continue
-        falta = f["coste"] / (1 - TRAIL) / f["q"]["maxIntradia"] - 1 if f["q"]["maxIntradia"] else None
-        extra = f" · le falta {pct(falta, 0)} de subida para no poder perder" if falta and falta > 0 else " · ya no puede cerrar en pérdida"
+        falta_max = f["coste"] / (1 - TRAIL) / f["q"]["maxIntradia"] - 1 if f["q"]["maxIntradia"] else None
+        if falta_max and falta_max > 0:
+            # 25-dic-2026: se mide desde el PRECIO de hoy. Antes se medía desde el máximo perseguido
+            # y se quedaba corto cuando el valor cotiza por debajo de su máximo (MRNA: 58% vs 78%).
+            precio = f["q"].get("precio")
+            falta = f["coste"] / (1 - TRAIL) / precio - 1 if finite(precio) and precio > 0 else falta_max
+            extra = f" · le falta {pct(falta, 0)} de subida desde el precio de hoy para no poder perder"
+        else:
+            extra = " · ya no puede cerrar en pérdida"
         L.append(f"   {f['ticker']:<5} {pct(f['suelo'])}{extra}")
     L.append("   (El suelo es por tenencia: si un stop salta y se recompra, el nuevo suelo se re-ancla más abajo.)")
     L += ["", "④ CALIDAD DEL DATO"]

@@ -66,7 +66,7 @@ console.log(`   Sobre el capital REALMENTE desembolsado: ${f(desdeCoste.variacio
 
 // ── CAPA 2 y 3: trailings y suelo garantizado ─────────────────────────────────
 console.log("\n② TRAILINGS (persiguen el MÁXIMO desde la entrada; IBK ancla al máximo intradía)   ③ SUELO GARANTIZADO si saltasen hoy");
-console.log("ticker   máx.intradía (fecha)    stop     margen    suelo vs coste   le falta subir");
+console.log("ticker   máx.intradía (fecha)    stop     margen    suelo vs coste   le falta subir (desde el precio de hoy)");
 const maxs = await maximosDesde(syms, Object.fromEntries(CARTERA.map((p) => [p.t, p.entry])));
 let sueloEur = 0, costeEur = 0;
 const saltados = [];
@@ -83,8 +83,11 @@ for (const p of CARTERA) {
   const ancla = Math.max(m.maxIntradia, q[p.t].precio);     // el trailing solo SUBE: nunca por debajo del máximo
   const stop = ancla * (1 - TRAIL);
   sueloEur += p.uds * stop / fx; costeEur += p.uds * p.coste / p.fx;
-  const falta = (p.coste / (1 - TRAIL) / ancla - 1) * 100;
-  console.log(`${p.t.padEnd(7)} ${ancla.toFixed(2).padStart(9)} (${m.fechaMaxIntradia.slice(5)}) ${stop.toFixed(2).padStart(9)} ${f((stop / q[p.t].precio - 1) * 100).padStart(9)} ${f((stop / p.coste - 1) * 100).padStart(14)}   ${falta > 0 ? `${falta.toFixed(0)}%` : "YA ASEGURA GANANCIA ✓"}`);
+  // 25-dic-2026: "le falta subir" se mide desde el PRECIO de hoy. Antes se medía desde el máximo
+  // perseguido y se quedaba corto cuando el valor cotiza por debajo de su máximo (MRNA: 58% vs 78%).
+  const faltaMax = (p.coste / (1 - TRAIL) / ancla - 1) * 100;          // ≤ 0 → el stop ya está en el coste o por encima
+  const falta = (p.coste / (1 - TRAIL) / q[p.t].precio - 1) * 100;     // subida que necesita el PRECIO desde hoy
+  console.log(`${p.t.padEnd(7)} ${ancla.toFixed(2).padStart(9)} (${m.fechaMaxIntradia.slice(5)}) ${stop.toFixed(2).padStart(9)} ${f((stop / q[p.t].precio - 1) * 100).padStart(9)} ${f((stop / p.coste - 1) * 100).padStart(14)}   ${faltaMax > 0 ? `${falta.toFixed(0)}%` : "YA ASEGURA GANANCIA ✓"}`);
 }
 if (saltados.length) console.log(`⚠ ${saltados.join(", ")}: según el protocolo de Rally-Test, al saltar un trailing se RE-ESCANEA y se reinvierte todo con los pesos nuevos. Comprueba en IBK si las órdenes TRAIL se ejecutaron y sube una foto nueva.`);
 console.log(`CARTERA: si saltasen TODOS los stops hoy → ${f((sueloEur / costeEur - 1) * 100)} sobre el capital desembolsado`);
