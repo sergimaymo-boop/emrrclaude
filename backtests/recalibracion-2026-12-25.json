@@ -1,0 +1,99 @@
+{
+  "generatedAt": "2026-12-25T03:47:39.544Z",
+  "universe": 599,
+  "sessions": 2513,
+  "range": "2016-12-27 → 2026-12-24",
+  "championKey": "b200_r21_h1.1",
+  "results": {
+    "b200_r21_h1.1": {
+      "cagr": 43.3,
+      "maxDD": 33.6,
+      "mar": 1.29,
+      "sharpe": 1.31,
+      "tradesYr": 48,
+      "sub": [
+        52.3,
+        6.9,
+        80.8
+      ]
+    },
+    "b200_r21_h1.0": {
+      "cagr": 39.4,
+      "maxDD": 40.2,
+      "mar": 0.98,
+      "sharpe": 1.23,
+      "tradesYr": 51,
+      "sub": [
+        42.4,
+        1.8,
+        87.1
+      ]
+    },
+    "b200_r21_h1.25": {
+      "cagr": 48.3,
+      "maxDD": 30.4,
+      "mar": 1.59,
+      "sharpe": 1.4,
+      "tradesYr": 43,
+      "sub": [
+        55.9,
+        8.7,
+        92.5
+      ]
+    },
+    "b100_r21_h1.1": {
+      "cagr": 44.5,
+      "maxDD": 36.9,
+      "mar": 1.2,
+      "sharpe": 1.35,
+      "tradesYr": 48,
+      "sub": [
+        48.1,
+        10.7,
+        83.9
+      ]
+    },
+    "graded_r21_h1.1": {
+      "cagr": 43.3,
+      "maxDD": 33.8,
+      "mar": 1.28,
+      "sharpe": 1.32,
+      "tradesYr": 48,
+      "sub": [
+        50.3,
+        7.3,
+        82.4
+      ]
+    },
+    "b200_r10_h1.1": {
+      "cagr": 33,
+      "maxDD": 36,
+      "mar": 0.92,
+      "sharpe": 1.04,
+      "tradesYr": 57,
+      "sub": [
+        37.7,
+        -1.2,
+        73.1
+      ]
+    },
+    "b200_r42_h1.1": {
+      "cagr": 51.8,
+      "maxDD": 23.4,
+      "mar": 2.21,
+      "sharpe": 1.44,
+      "tradesYr": 41,
+      "sub": [
+        66.5,
+        5.4,
+        99.5
+      ]
+    }
+  },
+  "verdict": {
+    "decision": "RETADOR EN OBSERVACIÓN (1ª victoria — se requiere confirmación)",
+    "champion": "b200_r21_h1.1",
+    "challenger": "b200_r42_h1.1",
+    "reason": "MAR 2.21 vs 1.29 (+0.92 > 0.10) y gana 2/3 subperíodos · Regla de persistencia: debe repetir victoria en la PRÓXIMA recalibración para destronar (varianza entre pulls de datos > ventaja medida)."
+  }
+}
