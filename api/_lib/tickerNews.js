@@ -48,6 +48,11 @@ const AGENDA_U_OPINION = [
   /\b(to hold|will hold|to report|will report|to announce|to present|to participate)\b/i,
   /\b(conference call|webcast|investor day|save the date|schedule[ds]?|invites?)\b/i,
   /\b(says?|comments?|predicts?|sees|expects|thinks|opinion)\b/i,
+  // Artículos de relleno que traen la palabra "earnings" sin contar ningún hecho (visto en
+  // producción el 25-dic-2026 en DELL, HPE, CRWD y NTAP: "Why Is Dell (DELL) Up 21.5% Since
+  // Last Earnings Report?", "Earnings Estimates Rising for NetApp (NTAP): Will It Gain?").
+  /\bsince (?:the |its )?last earnings report\b/i,
+  /\b(can it continue|will it continue|will it gain|earnings estimates? (?:rising|moving))\b/i,
 ];
 
 /** Titulares que NO explican nada de este ticker en particular. */

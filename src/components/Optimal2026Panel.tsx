@@ -296,6 +296,21 @@ function ItemRow({
         </div>
       )}
 
+      {/* Aviso de honestidad (25-dic-2026): una volatilidad anual por debajo del 8% casi siempre
+          es un valor bajo OPA en efectivo, clavado en el precio de la oferta (Intertek con la
+          de EQT a 60 £: vol. 3%, 83% de asignación). El motor lo puntúa alto porque divide el
+          momentum entre la volatilidad; no tiene recorrido. Solo aviso: no cambia el cálculo. */}
+      {item.vol63 != null && item.vol63 < 8 && (
+        <div style={{
+          marginTop: 4, padding: "3px 8px", background: `${ORANGE}12`, border: `1px solid ${ORANGE}35`,
+          borderRadius: 4, fontSize: 9, color: ORANGE, fontWeight: 600, lineHeight: 1.35,
+        }}>
+          ⚠ Precio inmovilizado (volatilidad {fmt(item.vol63, 0)}% anual): suele ser una OPA en efectivo ya
+          anunciada, con el recorrido limitado al precio de la oferta. Sale arriba porque el motor divide
+          entre la volatilidad; compruébalo antes de tomarlo como oportunidad.
+        </div>
+      )}
+
       {/* ── Line 3: metrics strip ── */}
       <div style={{ display: "flex", gap: 10, marginTop: 5, flexWrap: "wrap", alignItems: "center" }}>
         <MetricChip label="RAdjMom" value={fmt(item.riskAdjMom, 2)} color={item.riskAdjMom != null && item.riskAdjMom > 0 ? ACCENT : GRAY} />

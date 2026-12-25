@@ -34,11 +34,14 @@ export const SP500_CALIBRATION = {
   exposureStep: 0.10,      // se redondea a múltiplos de 10 pp
   deadband: 0.10,          // no se mueve la cartera por menos de 10 pp
 
-  // Resultado del estudio, neto de costes (5 pb/lado + comisión del vehículo).
+  // Cifras que REPRODUCE este motor sesión a sesión (scripts/sp500-verify-engine.mjs), netas de
+  // costes (5 pb/lado + comisión del vehículo). 25-dic-2026: se publicaban las del estudio
+  // original (13,6% / 25,4%), siempre algo mejores que las que da el motor real al repetirlo
+  // (hasta −0,7 pp de rentabilidad y +1,8 pp de caída). Se publica lo que se reproduce.
   backtest: {
     period: "1994-02 → 2026-08",
     buyHold: { cagr: 0.109, maxDD: 0.552, mar: 0.20 },
-    core: { cagr: 0.136, maxDD: 0.254, mar: 0.54, ordersPerYear: 15 },
+    core: { cagr: 0.129, maxDD: 0.272, mar: 0.47, ordersPerYear: 11 },
   },
 };
 
@@ -49,10 +52,10 @@ export const SP500_CALIBRATION = {
  * Los dos últimos sí lo requieren y el panel lo advierte de forma explícita.
  */
 export const SP500_PROFILES = {
-  PRUDENTE:    { label: "Prudente",    lev: 1.0, volTarget: 0.15, volCap: 1.00, maxExposure: 1.00, leveraged: false, cagr: 0.102, maxDD: 0.182 },
-  EQUILIBRADO: { label: "Equilibrado", lev: 1.0, volTarget: 0.20, volCap: 1.00, maxExposure: 1.00, leveraged: false, cagr: 0.112, maxDD: 0.210 },
-  AMBICIOSO:   { label: "Ambicioso",   lev: 1.0, volTarget: 0.20, volCap: 1.50, maxExposure: 1.50, leveraged: true,  cagr: 0.136, maxDD: 0.254 },
-  AGRESIVO:    { label: "Agresivo",    lev: 1.5, volTarget: 0.20, volCap: 1.50, maxExposure: 2.25, leveraged: true,  cagr: 0.177, maxDD: 0.365 },
+  PRUDENTE:    { label: "Prudente",    lev: 1.0, volTarget: 0.15, volCap: 1.00, maxExposure: 1.00, leveraged: false, cagr: 0.101, maxDD: 0.194 },
+  EQUILIBRADO: { label: "Equilibrado", lev: 1.0, volTarget: 0.20, volCap: 1.00, maxExposure: 1.00, leveraged: false, cagr: 0.109, maxDD: 0.227 },
+  AMBICIOSO:   { label: "Ambicioso",   lev: 1.0, volTarget: 0.20, volCap: 1.50, maxExposure: 1.50, leveraged: true,  cagr: 0.129, maxDD: 0.272 },
+  AGRESIVO:    { label: "Agresivo",    lev: 1.5, volTarget: 0.20, volCap: 1.50, maxExposure: 2.25, leveraged: true,  cagr: 0.171, maxDD: 0.374 },
 };
 
 /**
