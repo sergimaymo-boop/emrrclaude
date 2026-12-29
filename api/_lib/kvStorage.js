@@ -2,7 +2,12 @@ import { Redis } from "@upstash/redis";
 
 const KV_KEY = "last_scan_snapshot";
 const KV_RALLY_KEY = "last_rally_snapshot";
-const KV_TTL_SECONDS = 7 * 24 * 60 * 60;
+// Caducidad de los tres scans guardados (TOP 8, Rally Leaders, Rally-Test): 30 días.
+// 29-dic-2026, decisión de Sergi (antes 7 días): con 7, una semana sin escanear dejaba los
+// tres /last en 404, los paneles vacíos y a CarteraIBK y RallyWeekly sin scan (pasó el 24-dic).
+// Un scan viejo no engaña a nadie: cada panel rotula su antigüedad ("hace N d · DATO ANTIGUO").
+// La comprueba scripts/validate-scan-retention-30d.mjs.
+const KV_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 // Singleton — create client once per cold start, not on every call
 let _redis = null;

@@ -50,6 +50,22 @@ const YAHOO_DIRECT = {
   "MOVE.INDX":   "^MOVE",
 };
 
+// Acciones que Yahoo sirve con un símbolo DISTINTO del ticker real de su bolsa (29-dic-2026,
+// decisión de Sergi tras la auditoría del 25-dic: eran dos de los cuatro "tickersFallidos").
+// La identidad del valor en EMRR sigue siendo el ticker real — el que enseña el bróker —;
+// aquí solo cambia lo que se le pide a Yahoo (histórico y cotización).
+//   ROG.SW → ROP.SW  Roche, bono de disfrute: la línea líquida del SMI (~440 M CHF/día; sigue
+//                    al ADR RHHBY ×8 con menos de un 1% de diferencia en dos años).
+//                    ⚠ RO.SW es la acción al portador: otra clase, ~15 M CHF/día y con prima
+//                    sobre el bono de disfrute. NO usar.
+//   BT.LSE → BT-A.L  BT Group: el ticker real en Londres es "BT.A"; "BT.L" no existe en Yahoo.
+// Copias que deben coincidir (las vigila scripts/validate-yahoo-equity-aliases.mjs):
+//   scripts/rally_weekly_report.py y scripts/cartera_ibk_export.py → YAHOO_ALIAS.
+export const YAHOO_EQUITY_ALIASES = Object.freeze({
+  "ROG.SW": "ROP.SW",
+  "BT.LSE": "BT-A.L",
+});
+
 // FMP uses plain tickers for US stocks, exchange suffix for EU
 const EODHD_TO_FMP = {
   US:    "",        // AAPL.US → AAPL
@@ -139,6 +155,7 @@ export function toFinnhubSymbol(eodhdSymbol) {
 
 export function toYahooSymbol(eodhdSymbol) {
   if (YAHOO_DIRECT[eodhdSymbol]) return YAHOO_DIRECT[eodhdSymbol];
+  if (YAHOO_EQUITY_ALIASES[eodhdSymbol]) return YAHOO_EQUITY_ALIASES[eodhdSymbol];
   const parts = eodhdSymbol.split(".");
   if (parts.length < 2) return null;
   const ticker = parts[0];

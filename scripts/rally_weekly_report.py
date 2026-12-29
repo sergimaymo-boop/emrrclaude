@@ -40,7 +40,10 @@ LOG_FILE = os.path.join(STATE_DIR, "informe.log")
 # Sufijos EODHD → Yahoo (copia de api/_lib/providerCascade.js: EODHD_TO_YAHOO_SUFFIX).
 YAHOO_SUFFIX = {"US": "", "XETRA": ".DE", "PA": ".PA", "AS": ".AS", "BR": ".BR",
                 "LS": ".LS", "MI": ".MI", "SW": ".SW", "LSE": ".L", "L": ".L"}
-BENCH = [("S&P 500", "SPY"), ("Nasdaq 100", "QQQ"), ("Semiconductores", "SOXX")]
+# Valores que Yahoo sirve con otro símbolo (copia de YAHOO_EQUITY_ALIASES de
+# api/_lib/providerCascade.js; la igualdad la vigila scripts/validate-yahoo-equity-aliases.mjs).
+YAHOO_ALIAS = {"ROG.SW": "ROP.SW", "BT.LSE": "BT-A.L"}
+BENCH =[("S&P 500", "SPY"), ("Nasdaq 100", "QQQ"), ("Semiconductores", "SOXX")]
 SESIONES = 5  # una semana bursátil
 
 
@@ -56,6 +59,8 @@ def log(msg: str) -> None:
 
 
 def to_yahoo(provider_symbol: str):
+    if provider_symbol in YAHOO_ALIAS:
+        return YAHOO_ALIAS[provider_symbol]
     parts = (provider_symbol or "").split(".")
     if len(parts) < 2:
         return None

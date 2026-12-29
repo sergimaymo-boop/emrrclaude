@@ -28,7 +28,7 @@
 | GitHub | https://github.com/sergimaymo-boop/emrrclaude |
 | Stack | React 19 + TypeScript + Vite → Vercel Serverless |
 | Primary data | **Yahoo Finance PRINCIPAL** (histórico, SPY de referencia; cotizaciones: Finnhub → Yahoo) · TwelveData/FMP/EODHD/Stooq SOLO respaldo, decisión de Sergi 25-sep-2026 (`api/_lib/providerCascade.js`) — EODHD CANCELADO jun-2026 |
-| Universo | Estático (`api/_lib/staticUniverse.js`, ~603 tickers US+EU) — nunca filtrar por mercado abierto |
+| Universo | Estático (`api/_lib/staticUniverse.js`, 605 valores US+EU; el scan mira 592 — los 13 de Lisboa no se escanean) — nunca filtrar por mercado abierto |
 | Persistence | Upstash Redis (Vercel integration) |
 | Design | Dark navy dashboard, Bloomberg-inspired, optimised for iPhone 16 Pro Max |
 | Auth | None — public access, no password |
@@ -84,7 +84,7 @@ un handler existente + rewrite en vercel.json (/api/rally-scan/last → ?action=
 EXTERNAL SERVICES
 ├── Yahoo Finance → histórico diario ajustado (primario)
 ├── Finnhub / Stooq → quotes en cascada (providerCascade.js)
-└── Upstash Redis → persistencia scans + cartera IBK (kvStorage.js; TTL 7d scans, 180d cartera)
+└── Upstash Redis → persistencia scans + cartera IBK (kvStorage.js; TTL 30d scans — desde 29-dic-2026, antes 7d —, 180d cartera)
 ```
 
 ---
@@ -144,7 +144,7 @@ User presses SCAN FULL
 
   When coveragePercent === 100 (dentro del propio start/continue que completa):
     ├─ isGlobalTop8Final = true (batchesCompleted === batchesTotal)
-    ├─ saveLastScanSnapshot() → Upstash Redis (7-day TTL) — la escritura la hace
+    ├─ saveLastScanSnapshot() → Upstash Redis (30-day TTL) — la escritura la hace
     │  el handler de start/continue al completar; NO existe endpoint finalize
     └─ Respuesta final con scope GLOBAL_TOP8_FINAL (token null, sin continuación)
 
@@ -534,10 +534,10 @@ CONGELADO**: todo experimento se hace aquí.
   - ⚠ Las rutinas en la NUBE no sirven para auditar datos: su red bloquea `emrrclaude.vercel.app` y Yahoo (CONNECT 403). Auditar siempre desde el Mac.
 
 - **🔎 AUDITORÍA SEMANAL 25-dic-2026 (primera automática que termina) — contratos y lecciones nuevas**:
-  - **Los scans guardados CADUCAN a los 7 días** (`KV_TTL_SECONDS` en `kvStorage.js`): si nadie escanea en una semana, `/last` de TOP 8, Rally y Rally-Test dan 404, el panel queda vacío, CarteraIBK pierde el top-5 y RallyWeekly no puede enviar su informe. Pasó el 24-dic (último scan: 17-dic). Mientras no se cambie la caducidad (decisión de Sergi), **cada auditoría de los viernes debe dejar un scan real nuevo de los tres** (start + continue) — sirve además de verificación.
+  - **Los scans guardados caducaban a los 7 días** (`KV_TTL_SECONDS` en `kvStorage.js`): si nadie escaneaba en una semana, `/last` de TOP 8, Rally y Rally-Test daban 404, el panel quedaba vacío, CarteraIBK perdía el top-5 y RallyWeekly no podía enviar su informe. Pasó el 24-dic (último scan: 17-dic). **Resuelto el 29-dic: ahora 30 días** (ver el bloque del 29-dic). **Cada auditoría de los viernes sigue dejando un scan real nuevo de los tres** (start + continue): dato fresco y verificación.
   - **CarteraIBK ya no depende del scan para valorar**: sin scan sigue, lo dice en el bloque de calidad y usa la última fecha de revisión conocida (`state.lastReview`); si toca operar sin scan avisa UNA vez (`state.sinScanEvento`). La valoración diaria es la de la última sesión CERRADA (`state.lastValuationDate` = fecha de la sesión, no "hoy"): se recupera sola si el Mac dormía al cierre. Los rótulos salen de `ENTRY_DATE`.
   - **El plugin de privacidad no deja ejecutar desde Bash el script de CarteraIBK** (contiene el correo): no insistir. Sintaxis con un `ast.parse` genérico de `scripts/*.py`, sincronizar con `bash scripts/sync-cartera-agent.sh` y verificar con la pasada real del agente (log + `state.json`).
-  - **`tickersFallidos: 4` es fijo y está explicado**: MT.PA, APAM.BR, ROG.SW y BT.LSE son líneas que Yahoo ya no sirve (las vivas: MT.AS, APAM.AS, RO.SW, BT-A.L). No alteran rankings (momentum +1% a +30% frente al +90% del 10.º). Arreglarlo es cambiar el universo → OK de Sergi. Además el scan (593 valores) y el dataset de backtests (603) difieren: el dataset lleva 13 valores de Lisboa que el scan no mira. Valores muertos aún en el universo: EA, AVB, EQR, REC.MI.
+  - **`tickersFallidos: 4`** eran siempre los mismos: MT.PA, APAM.BR, ROG.SW y BT.LSE, líneas que Yahoo ya no sirve. No alteraban rankings (momentum +1% a +30% frente al +90% del 10.º). **Resuelto el 29-dic con el OK de Sergi** (ver el bloque del 29-dic; ⚠ la línea viva de Roche es ROP.SW, no RO.SW como proponía esta nota). Además el scan y el dataset de backtests difieren: el dataset lleva 13 valores de Lisboa que el scan no mira. Valores muertos aún en el universo: EA, AVB, EQR, REC.MI.
   - **Dataset**: el canon NO se re-descarga (anclas bit a bit); se extiende con `estudio12-extiende-dataset.mjs --end <última sesión cerrada>` → `data/universe-10y-ext-<fecha>.json`, y los estudios se corren desde un directorio temporal que enlaza `data/universe-10y.json` al extendido.
   - **Sobre `{ok, app, endpoint, timestampUtc}` completo** en todos los endpoints de lectura (optimal2026, sp500, master-indicators, fear-greed, monetary-cycle, rally-scan/last, scan-snapshot/last).
   - **SP500 publica lo que reproduce el motor** (`sp500-verify-engine.mjs`, desvío 0,0): 10,1/19,4 · 10,9/22,7 · 12,9/27,2 · 17,1/37,4 (antes las del estudio original, hasta 0,7 pp mejores).
@@ -545,6 +545,13 @@ CONGELADO**: todo experimento se hace aquí.
   - **Motivo del movimiento**: los artículos de relleno ("up X% since last earnings report: can it continue?", "earnings estimates rising: will it gain?") ya no cuentan como catalizador (`AGENDA_U_OPINION` en `tickerNews.js`).
   - **"Le falta subir" se mide desde el PRECIO de hoy** (corrección del respaldo del 25-dic, commit `99cbf26`): `cartera-informe.mjs` y el email diario de `cartera_ibk_export.py` lo medían desde el máximo perseguido y se quedaban cortos cuando el valor cotiza bajo su máximo (MRNA 58% → 78%). La rama "ya asegura ganancia / ya no puede cerrar en pérdida" se sigue decidiendo por el máximo (stop ≥ coste). No volver a la base del máximo.
   - **El vigilante de las 07:17 (sesión EMRR-Bolsa) verifica cada viernes** la ejecución automática: run `succeeded`, acta completa y subida, email en el buzón, build/typecheck/validador, producción, que el motor de Rally-Test no cambió y que la cartera cuadra con `cartera-informe.mjs`. Lo deja escrito en el apartado F del acta. No es una segunda auditoría.
+
+- **🔧 29-dic-2026 — las dos decisiones del acta del 25-dic, aplicadas con el OK expreso de Sergi ("ok a las dos decisiones, hazlo")**:
+  - **Los tres scans se guardan 30 días** (`KV_TTL_SECONDS` en `kvStorage.js`; antes 7). Un scan viejo sigue rotulado en los paneles ("hace N d · DATO ANTIGUO"). Una semana sin escanear ya no vacía los paneles ni deja a CarteraIBK y RallyWeekly sin top. La cartera IBK (180 d), las noticias (30 min) y el SPY de referencia (4 h) NO cambian. Lo vigila `validate-scan-retention-30d.mjs`, que mira el comando SET real contra un Upstash simulado (ojo: el cliente agrupa los comandos en `…/pipeline`).
+  - **`tickersFallidos` pasa de 4 a 0.** Universo: 605 valores, 592 escaneados (antes 606 / 593). MT.PA retirada (ArcelorMittal ya estaba por MT.AS); Aperam movida de Bruselas a Ámsterdam (APAM.AS); Roche y BT conservan su ticker real (ROG.SW, BT.LSE) y solo cambia lo que se pide a Yahoo: `YAHOO_EQUITY_ALIASES` en `providerCascade.js` (ROG.SW → ROP.SW, BT.LSE → BT-A.L). Alias y no cambio de código porque el ticker real es el que enseña el bróker (el plan de cartera casa posiciones por símbolo) y el que usan los proveedores de respaldo.
+  - **⚠ Roche es ROP.SW, NO RO.SW.** El acta del 25-dic proponía RO.SW sin mirar el volumen: es la acción al portador (otra clase, ~15 M CHF/día, con prima del 2-6%). ROP.SW es el bono de disfrute, la línea del SMI (~440 M CHF/día), y sigue al ADR RHHBY ×8 con menos de un 1% de diferencia en dos años. **Lección: antes de dar por buena una línea sustituta, comprobar volumen, clase de acción y un contraste independiente (ADR u otra bolsa).**
+  - **Copias que deben coincidir** con `YAHOO_EQUITY_ALIASES`: `YAHOO_ALIAS` en `scripts/rally_weekly_report.py` y en `scripts/cartera_ibk_export.py` (tras tocarlas, `sync-rally-weekly-agent.sh` / `sync-cartera-agent.sh`). Lo vigila `validate-yahoo-equity-aliases.mjs`, que además impide que las líneas muertas vuelvan y que dos valores pidan a Yahoo lo mismo. `api/_lib/yahooProvider.js` es un fichero sin uso (nadie lo importa): su `toYahooSymbol` propio NO lleva los alias.
+  - **Efectos que hay que conocer**: (a) los scripts que descargan el universo en vivo (`recalibrate-supreme.mjs`, `backtest-optimal-supreme.mjs`, `rally-fetch-universe.mjs`, `rank-tickers.mjs`…) ven ahora tres valores más con datos (Aperam, Roche, BT) y uno muerto menos: una recalibración de Supreme puede moverse por eso; (b) el dataset canon `data/universe-10y.json` NO se toca: conserva MT.PA (serie muerta) y no tiene Aperam, Roche ni BT; (c) siguen en el universo cuatro valores muertos que no cuentan como fallidos: EA, AVB, EQR, REC.MI; (d) para la cartera real no cambia nada: ninguno de los cuatro está cerca del top-10 y no hay que operar.
 
 ---
 
@@ -603,7 +610,7 @@ INV-10  Batch provider calls ≤ 150 ← stay within 10s Vercel timeout
 ```
 Key:    "last_scan_snapshot"
 Type:   JSON object (ScanSnapshotResponse)
-TTL:    604800 seconds (7 days)
+TTL:    2592000 seconds (30 days — desde el 29-dic-2026, decisión de Sergi; antes 7)
 Write:  POST /api/scan-snapshot/{start,continue} al completar (isGlobalTop8Final === true) — NO existe endpoint finalize
 Read:   GET /api/scan-snapshot/last → on every dashboard load
 Client: Redis singleton in api/_lib/kvStorage.js

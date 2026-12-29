@@ -109,6 +109,9 @@ OCR_UNITS_FOTO = {"2026-12-03T20:25:33.865Z": {"PANW": 11.63}}
 YAHOO_SUFFIX = {"US": "", "PA": ".PA", "AS": ".AS", "XETRA": ".DE", "MI": ".MI", "MC": ".MC",
                 "BR": ".BR", "LSE": ".L", "SW": ".SW", "LS": ".LS", "HE": ".HE", "CO": ".CO",
                 "ST": ".ST", "OL": ".OL", "VI": ".VI", "IR": ".IR"}
+# Valores que Yahoo sirve con otro símbolo (copia de YAHOO_EQUITY_ALIASES de
+# api/_lib/providerCascade.js; la igualdad la vigila scripts/validate-yahoo-equity-aliases.mjs).
+YAHOO_ALIAS = {"ROG.SW": "ROP.SW", "BT.LSE": "BT-A.L"}
 
 NAV_DRIFT_TOL = 0.40      # NAV nuevo dentro de ±40% del último bueno
 NAV_IDENTITY_TOL = 0.10   # NAV ≈ valMdo + efectivo (±10%)
@@ -248,6 +251,8 @@ def dia_mes(iso):
 # ── precios validados (mismas reglas que scripts/precios.mjs) ───────────────
 
 def yahoo_symbol(provider_symbol):
+    if provider_symbol in YAHOO_ALIAS:
+        return YAHOO_ALIAS[provider_symbol]
     parts = (provider_symbol or "").split(".")
     base, suf = parts[0], (parts[1] if len(parts) > 1 else "US")
     return base + YAHOO_SUFFIX.get(suf, "." + suf)

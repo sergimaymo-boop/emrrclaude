@@ -13,10 +13,20 @@
  *   LSE:   FTSE 100
  *
  * Update: quarterly or when major index reconstitution occurs.
- * Last updated: 2026-06
+ * Last updated: 2026-06 (composición) · 2026-12-29 (líneas que Yahoo ya no sirve)
+ *
+ * 29-dic-2026 — decisión de Sergi tras la auditoría del 25-dic. Cuatro valores no se
+ * descargaban NUNCA (tickersFallidos: 4 en cada scan) porque Yahoo ya no sirve esa línea:
+ *   · MT.PA   → retirada. ArcelorMittal sigue en el universo por MT.AS (ya estaba en AS).
+ *   · APAM.BR → movida a Ámsterdam (APAM.AS), que es la línea viva de Aperam.
+ *   · ROG.SW  → se conserva el ticker real; a Yahoo se le pide ROP.SW.
+ *   · BT.LSE  → se conserva el ticker real; a Yahoo se le pide BT-A.L.
+ * Los dos alias viven en providerCascade.js (YAHOO_EQUITY_ALIASES). Ninguno de los cuatro
+ * estaba cerca del top-10 (tendencia +1% a +30% frente al +90% del 10.º puesto).
+ * Antes de añadir una línea: comprobar que Yahoo la sirve con volumen real.
  */
 
-export const STATIC_UNIVERSE_VERSION = "2026-Q2";
+export const STATIC_UNIVERSE_VERSION = "2026-Q2.1";
 
 // Format per asset: { Code, Name, Type, Exchange, Currency }
 // Exchange must match the allowedExchanges in universeEngine.js PROVIDER_EXCHANGES
@@ -406,7 +416,8 @@ const PA = [
   { Code: "AC",    Name: "Accor",                     Exchange: "PARIS", Currency: "EUR" },
   { Code: "AI",    Name: "Air Liquide",               Exchange: "PARIS", Currency: "EUR" },
   { Code: "AIR",   Name: "Airbus",                    Exchange: "PARIS", Currency: "EUR" },
-  { Code: "MT",    Name: "ArcelorMittal",             Exchange: "PARIS", Currency: "EUR" },
+  // ArcelorMittal (CAC 40) NO va aquí: Yahoo dejó de servir MT.PA en 2018. Se sigue por su
+  // línea viva de Ámsterdam (MT en la lista AS). Retirada de PA el 29-dic-2026.
   { Code: "CS",    Name: "Axa",                       Exchange: "PARIS", Currency: "EUR" },
   { Code: "BNP",   Name: "BNP Paribas",               Exchange: "PARIS", Currency: "EUR" },
   { Code: "EN",    Name: "Bouygues",                  Exchange: "PARIS", Currency: "EUR" },
@@ -451,6 +462,8 @@ const AS = [
   { Code: "AGN",   Name: "Aegon",                     Exchange: "AMSTERDAM", Currency: "EUR" },
   { Code: "AD",    Name: "Ahold Delhaize",            Exchange: "AMSTERDAM", Currency: "EUR" },
   { Code: "AKZA",  Name: "AkzoNobel",                 Exchange: "AMSTERDAM", Currency: "EUR" },
+  // Aperam (BEL 20): Yahoo ya no sirve APAM.BR; su línea viva es APAM.AS. Movida desde BR el 29-dic-2026.
+  { Code: "APAM",  Name: "Aperam",                    Exchange: "AMSTERDAM", Currency: "EUR" },
   { Code: "MT",    Name: "ArcelorMittal",             Exchange: "AMSTERDAM", Currency: "EUR" },
   { Code: "ASM",   Name: "ASM International",         Exchange: "AMSTERDAM", Currency: "EUR" },
   { Code: "ASML",  Name: "ASML Holding",              Exchange: "AMSTERDAM", Currency: "EUR" },
@@ -479,7 +492,7 @@ const BR = [
   { Code: "AED",   Name: "Aedifica",                  Exchange: "BRUSSELS", Currency: "EUR" },
   { Code: "AGS",   Name: "Ageas",                     Exchange: "BRUSSELS", Currency: "EUR" },
   { Code: "ARGX",  Name: "arGEN-X",                   Exchange: "BRUSSELS", Currency: "EUR" },
-  { Code: "APAM",  Name: "Aperam",                    Exchange: "BRUSSELS", Currency: "EUR" },
+  // Aperam está en la lista AS (APAM.AS): Yahoo ya no sirve APAM.BR (29-dic-2026).
   { Code: "AZE",   Name: "Azelis Group",              Exchange: "BRUSSELS", Currency: "EUR" },
   { Code: "DIE",   Name: "D'Ieteren",                 Exchange: "BRUSSELS", Currency: "EUR" },
   { Code: "ELI",   Name: "Elia Group",                Exchange: "BRUSSELS", Currency: "EUR" },
@@ -552,6 +565,7 @@ const MI = [
 
 const SW = [
   { Code: "NESN",  Name: "Nestle",                    Exchange: "SIX", Currency: "CHF" },
+  // Roche: ticker real ROG (bono de disfrute). Yahoo lo sirve como ROP.SW → alias en providerCascade.js.
   { Code: "ROG",   Name: "Roche Holding",             Exchange: "SIX", Currency: "CHF" },
   { Code: "NOVN",  Name: "Novartis",                  Exchange: "SIX", Currency: "CHF" },
   { Code: "CFR",   Name: "Richemont",                 Exchange: "SIX", Currency: "CHF" },
@@ -589,6 +603,7 @@ const LSE = [
   { Code: "BP",    Name: "BP",                        Exchange: "LSE", Currency: "GBP" },
   { Code: "BATS",  Name: "British American Tobacco",  Exchange: "LSE", Currency: "GBP" },
   { Code: "BLND",  Name: "British Land",              Exchange: "LSE", Currency: "GBP" },
+  // BT Group: ticker real "BT.A". Yahoo lo sirve como BT-A.L → alias en providerCascade.js.
   { Code: "BT",    Name: "BT Group",                  Exchange: "LSE", Currency: "GBP" },
   { Code: "BNZL",  Name: "Bunzl",                     Exchange: "LSE", Currency: "GBP" },
   { Code: "BRBY",  Name: "Burberry Group",            Exchange: "LSE", Currency: "GBP" },
