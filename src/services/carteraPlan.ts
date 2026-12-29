@@ -13,6 +13,12 @@
  * Es INFORMACIÓN: el protocolo de Rally-Test solo rebalancea en la revisión trimestral o
  * si salta un stop; la tabla lo recuerda. Nada se envía al bróker.
  * Precios del OCR: NO se usan (metían la PyG como precio). Solo unidades, NAV y efectivo.
+ *
+ * 29-dic-2026 — las ACCIONES leídas tampoco se dan por buenas: la foto se contrasta consigo
+ * misma en el servidor (/api/rally-test/cuadre: Σ acciones × precio de la hora de la foto =
+ * VAL.MDO. de su cabecera). El lector había leído Palo Alto como "ANT 18" dos fotos seguidas
+ * y la tarjeta valoraba "ANT" con el precio de otra empresa. Si la foto no cuadra, las
+ * órdenes NO se enseñan.
  */
 import type { IBKPortfolio } from "./optimal2026Refresh";
 import type { RallyTestAsset } from "./rallyTestRefresh";
@@ -70,6 +76,56 @@ export async function fetchCarteraServidor(): Promise<CarteraFoto | null> {
   return { fecha: p.loadedAt.slice(0, 10), cargadaEn: p.loadedAt, origen: "SERVIDOR", posiciones: pos, efectivoEur: p.cashEur ?? null, invertidoEur: p.valMdoEur ?? null, navEur: p.navEur ?? null };
 }
 
+// ── cuadre de la foto consigo misma (lo calcula el servidor) ──────────────────
+
+export type EstadoPosicion = "LEIDA" | "DECIMAL" | "DEDUCIDA" | "CONFIRMADA";
+export interface PosicionCuadrada { ticker: string; name: string; currency: string; simboloLeido: string; unidadesLeidas: number; unidades: number; estado: EstadoPosicion }
+export interface CuadreFoto {
+  ok: boolean; loadedAt: string;
+  posiciones: PosicionCuadrada[];
+  noReconocidos: { simbolo: string; unidades: number }[];
+  /** cuadra: true = las acciones dan el valor de la foto · false = no lo dan · null = no se pudo contrastar. */
+  cuadre: { valorFotoEur: number | null; valorCalculadoEur: number; desvioPct: number | null; tolerancia: number; cuadra: boolean | null };
+  notas: string[];
+}
+
+async function postJson<T>(url: string, body: unknown): Promise<T> {
+  const ctl = new AbortController();
+  const t = window.setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(url, { method: "POST", headers: { accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j) throw new Error(`HTTP ${r.status}`);
+    return j as T;
+  } finally { window.clearTimeout(t); }
+}
+
+const dinero = (v: number | null): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+
+/** Una respuesta que no tenga la forma esperada se trata como "no se pudo contrastar". */
+function cuadreValido(j: CuadreFoto): CuadreFoto {
+  const okForma = j?.ok === true && Array.isArray(j.posiciones) && Array.isArray(j.noReconocidos) && Array.isArray(j.notas)
+    && typeof j.cuadre === "object" && j.cuadre !== null && (j.cuadre.cuadra === true || j.cuadre.cuadra === false || j.cuadre.cuadra === null)
+    && j.posiciones.every((x) => typeof x?.ticker === "string" && typeof x?.currency === "string" && Number.isFinite(x?.unidades) && x.unidades > 0);
+  if (!okForma) throw new Error("CUADRE_INVALIDO");
+  return j;
+}
+
+/** La foto del servidor se contrasta allí mismo; la de este dispositivo se envía (solo símbolos y acciones). */
+export async function fetchCuadreFoto(c: CarteraFoto): Promise<CuadreFoto> {
+  if (c.origen === "SERVIDOR") return cuadreValido(await getJson<CuadreFoto>("/api/rally-test/cuadre"));
+  const positions = c.posiciones
+    .map((x) => ({ symbol: x.ticker.replace(/[^A-Za-z0-9.-]/g, "").slice(0, 15), quantity: x.unidades, ...(/^[A-Za-z]{3}$/.test(x.currency) ? { currency: x.currency } : {}) }))
+    .filter((x) => x.symbol && Number.isFinite(x.quantity) && x.quantity > 0)
+    .slice(0, 40);
+  return cuadreValido(await postJson<CuadreFoto>("/api/rally-test/cuadre", { loadedAt: c.cargadaEn, navEur: dinero(c.navEur), valMdoEur: dinero(c.invertidoEur), cashEur: dinero(c.efectivoEur), positions }));
+}
+
+/** La cartera con las posiciones ya contrastadas (símbolos reconocidos y acciones corregidas). */
+export function aplicarCuadre(c: CarteraFoto, q: CuadreFoto): CarteraFoto {
+  return { ...c, posiciones: q.posiciones.map((x) => ({ ticker: x.ticker, unidades: x.unidades, currency: x.currency })) };
+}
+
 export async function fetchPreciosCartera(tickers: string[], fechaFoto: string, fechaScan: string): Promise<PreciosCartera> {
   const q = `tickers=${encodeURIComponent(tickers.join(","))}&foto=${fechaFoto}&scan=${fechaScan}`;
   return getJson<PreciosCartera>(`/api/rally-test/cartera?${q}`);
@@ -82,6 +138,7 @@ const fxDe = (currency: string, eurusd: number | null): number | null => (curren
 const redondea = (u: number, currency: string): number => (currency === "USD" ? Math.floor(u * 100) / 100 : Math.floor(u));
 
 /**
+ * RESPALDO (solo si el servidor no ha podido contrastar la foto; lo normal es `aplicarCuadre`).
  * El OCR pierde a veces el separador decimal (foto del 10-oct: MU 242 en vez de 2,42).
  * Si Σ unidades × cierre de la foto no cuadra con el VAL.MDO. de la cabecera, se busca la
  * posición que, dividida por 10/100/1000, lo deja cuadrado (±15%). Devuelve las correcciones.

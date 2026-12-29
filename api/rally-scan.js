@@ -21,7 +21,7 @@
 // threshold gate. The monetary cycle correctly modulates the ENTRY decision via
 // Filter 5 (cycleWarning) in OptimalSignalPanel.tsx, not the technical ranking.
 import { buildUniverseResponse } from './_lib/universeResponse.js';
-import { saveLastRallySnapshot, loadLastRallySnapshot, saveLastRallyTestSnapshot, loadLastRallyTestSnapshot, saveLastIBKPortfolio, loadLastIBKPortfolio, saveRallyNews, loadRallyNews } from './_lib/kvStorage.js';
+import { saveLastRallySnapshot, loadLastRallySnapshot, saveLastRallyTestSnapshot, loadLastRallyTestSnapshot, saveLastIBKPortfolio, loadLastIBKPortfolio, saveRallyNews, loadRallyNews, kvGet, kvSet } from './_lib/kvStorage.js';
 import { motivosDelMovimiento } from './_lib/tickerNews.js';
 import { toYahooSymbol } from './_lib/providerCascade.js';
 import { runRallyBatch, fetchSpyBars } from './_lib/rallyBatchProcessor.js';
@@ -33,7 +33,7 @@ import { assignSuggestedWeights } from './_lib/rallyScoreEngine.js';
 import { runRallyBatch as runRallyTestBatch, fetchSpyBars as fetchSpyBarsTest } from './_lib/rallyBatchProcessorTest.js';
 import { assignSuggestedWeights as assignSuggestedWeightsTest, rallyTestReviewInfo } from './_lib/rallyScoreEngineTest.js';
 import { buildRallyTestContext, withTop5Context as withTop5ContextTest } from './_lib/rallyTestContext.js';
-import { buildCarteraQuotes as buildCarteraQuotesTest } from './_lib/rallyTestCartera.js';
+import { buildCarteraQuotes as buildCarteraQuotesTest, buildCuadreFoto as buildCuadreFotoTest, CUADRE_VERSION as CUADRE_VERSION_TEST } from './_lib/rallyTestCartera.js';
 import { filterActiveOperableAssets, getActiveMarketsAt, marketStatusForExchange, signStateToken, verifyStateToken, isSnapshotSigningConfigured } from './_lib/scanSnapshot.js';
 
 const APP_NAME  = 'EMRR 2.0 / Tendencias';
@@ -465,6 +465,41 @@ async function handleTestCartera(req, res) {
   }
 }
 
+// ─── RALLY-TEST · cuadre de la foto de cartera (29-dic-2026) ──────────────────
+// GET  /api/rally-test/cuadre → contrasta la foto guardada en el servidor (el espejo).
+// POST /api/rally-test/cuadre → contrasta la foto del cuerpo (la del dispositivo); si es la
+//      misma que el espejo, se trata como el espejo.
+// La foto se contrasta consigo misma: Σ acciones × precio de su hora = su valor de mercado
+// (api/_lib/rallyTestCartera.js). El resultado del espejo, cuando es definitivo, se guarda
+// 180 días para que no cambie cuando Yahoo deje de servir las velas de 5 min de ese día.
+const CUADRE_TEST_TTL_SECONDS = 180 * 24 * 60 * 60;
+async function handleTestCuadre(req, res) {
+  if (req.method !== 'GET' && req.method !== 'POST') return sendJson(res, 405, { ok: false, error: 'METHOD_NOT_ALLOWED' }, 'RALLY_TEST_CUADRE');
+  if (!isRealApi()) return sendJson(res, 409, { ok: false, error: 'REAL_API_CALLS_DISABLED' }, 'RALLY_TEST_CUADRE');
+  try {
+    const espejo = await loadLastIBKPortfolio();
+    let foto = espejo, esEspejo = true;
+    if (req.method === 'POST') {
+      const body = await readBody(req);
+      const invalidReason = validateIbkSnapshot(body);
+      if (invalidReason) return sendJson(res, 400, { ok: false, error: invalidReason }, 'RALLY_TEST_CUADRE');
+      if (!espejo || !body.loadedAt || body.loadedAt !== espejo.loadedAt) { foto = body; esEspejo = false; }
+    }
+    if (!foto) return sendJson(res, 404, { ok: false, error: 'NO_PORTFOLIO' }, 'RALLY_TEST_CUADRE');
+    const clave = `ibk_cuadre:${CUADRE_VERSION_TEST}:${foto.loadedAt}`;
+    if (esEspejo && foto.loadedAt) {
+      const guardado = await kvGet(clave);
+      if (guardado?.ok) return sendJson(res, 200, { ...guardado, origen: 'SERVIDOR', guardado: true }, 'RALLY_TEST_CUADRE');
+    }
+    const out = await buildCuadreFotoTest(foto, process.env);
+    if (!out.ok) return sendJson(res, 400, out, 'RALLY_TEST_CUADRE');
+    if (esEspejo && out.definitivo) await kvSet(clave, out, CUADRE_TEST_TTL_SECONDS);
+    return sendJson(res, 200, { ...out, origen: esEspejo ? 'SERVIDOR' : 'DISPOSITIVO', guardado: false }, 'RALLY_TEST_CUADRE');
+  } catch {
+    return sendJson(res, 500, { ok: false, error: 'INTERNAL_ERROR' }, 'RALLY_TEST_CUADRE');
+  }
+}
+
 // ─── main dispatcher ──────────────────────────────────────────────────────────
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -479,6 +514,7 @@ export default async function handler(req, res) {
   if (action === 'test-last')     return handleTestLast(req, res);
   if (action === 'test-news')     return handleTestNews(req, res);
   if (action === 'test-cartera')  return handleTestCartera(req, res);
+  if (action === 'test-cuadre')   return handleTestCuadre(req, res);
   if (action === 'news')          return handleNews(req, res);
-  return res.status(400).json({ ok: false, error: 'UNKNOWN_ACTION', validActions: ['start', 'continue', 'last', 'ibk-portfolio', 'news', 'test-start', 'test-continue', 'test-last', 'test-news', 'test-cartera'] });
+  return res.status(400).json({ ok: false, error: 'UNKNOWN_ACTION', validActions: ['start', 'continue', 'last', 'ibk-portfolio', 'news', 'test-start', 'test-continue', 'test-last', 'test-news', 'test-cartera', 'test-cuadre'] });
 }

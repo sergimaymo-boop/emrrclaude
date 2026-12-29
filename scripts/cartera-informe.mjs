@@ -30,11 +30,21 @@ const CARTERA = [
   { t: "DELL", uds: 11.4248, base: 376.13, coste: 376.13, fx: 1.0815, entry: "2026-12-03" },
   { t: "CRWD", uds: 12.36,   base: 271.58, coste: 271.58, fx: 1.0815, entry: "2026-12-03" },
   { t: "AMD",  uds: 8.63,    base: 490.29, coste: 490.29, fx: 1.0815, entry: "2026-12-03" },
-  { t: "PANW", uds: 11.63,   base: 461.96, coste: 461.96, fx: 1.0815, entry: "2026-12-03" },
+  // 29-dic-2026: foto del 28-dic (14:55 UTC): valor de mercado 21.548 €, efectivo 326 €. El
+  // lector volvió a leer Palo Alto como "ANT 18"; las otras cuatro posiciones, igual que el
+  // 3-dic. Lo que falta hasta el valor de la foto da PANW ≈ 13,97 uds (11,63 + ≈2,34 compradas
+  // después, a un precio que no consta: cuentan desde el precio de la hora de esa foto,
+  // 498,16 $ con el EUR/USD a 1,0671 → base = coste = media ponderada 468,02, fx 1,0789).
+  // El MISMO cálculo lo hace el servidor (/api/rally-test/cuadre). Pendiente de que Sergi
+  // confirme en IBK el número exacto de acciones.
+  { t: "PANW", uds: 13.97,   base: 468.02, coste: 468.02, fx: 1.0789, entry: "2026-12-03" },
 ];
-// Efectivo de la última foto (10-oct, sin operaciones desde entonces): se muestra solo
-// como contexto del NAV. Si la foto es antigua, el informe lo dice.
-const EFECTIVO_EUR = 1055.29, FOTO_EFECTIVO = "3-dic-2026", TRAIL = 0.45;
+// Efectivo de la última foto: se muestra solo como contexto del NAV.
+const EFECTIVO_EUR = 325.94, FOTO_EFECTIVO = "28-dic-2026", TRAIL = 0.45;
+// Avisos fijos de calidad que acompañan a esta cartera hasta que se confirmen.
+const AVISOS_CARTERA = [
+  "PANW: 13,97 acciones DEDUCIDAS del valor de mercado de la foto del 28-dic (su fila se leyó mal, como «ANT 18»); confírmalas en IBK. Su precio de referencia (468,02 $) es una media aproximada: ≈2,34 acciones se compraron después del 3-dic a un precio que no consta.",
+];
 const f = (x, d = 2) => `${x >= 0 ? "+" : ""}${x.toFixed(d)}%`;
 const eur = (x) => `${x.toLocaleString("es-ES", { maximumFractionDigits: 0 })} €`;
 
@@ -45,7 +55,7 @@ const avisos = Object.values(q).flatMap((x) => x.avisos.map((a) => `${x.sym}: ${
 const enCurso = Object.values(q).some((x) => !x.esCierre && x.sym !== "EURUSD=X");
 
 console.log(`INFORME DE CARTERA · ${new Date().toLocaleString("es-ES")} · ${enCurso ? "⚠ MERCADO ABIERTO (precios en curso, no cierres)" : "cierres de sesión"}`);
-console.log(`EUR/USD ${fx.toFixed(4)} · línea base: precios de la foto del 3-dic (PANW 11,63 uds deducidas de la foto)\n`);
+console.log(`EUR/USD ${fx.toFixed(4)} · línea base: precios de la foto del 3-dic (PANW: 13,97 uds deducidas de la foto del 28-dic)\n`);
 
 // ── CAPA 1: rentabilidad sobre el capital invertido ───────────────────────────
 const vs = (campo) => variacionCartera(CARTERA.map((p) => ({ ticker: p.t, uds: p.uds, precio: q[p.t].precio, precioRef: p[campo] })), fx, fx);
@@ -97,3 +107,4 @@ console.log("\n④ CALIDAD DEL DATO");
 if (!avisos.length) console.log("   ✅ Sin incidencias: precios validados (cierre fechado, contraste por rango y por vela de 1 minuto).");
 else { console.log("   ⚠️ AVISOS DE LAS FUENTES — comunicar a Sergi:"); for (const a of avisos) console.log(`      · ${a}`); }
 if (enCurso) console.log("   ℹ️ Mercado abierto: los precios cambiarán hasta el cierre. Para la línea base usar SIEMPRE cierres.");
+for (const a of AVISOS_CARTERA) console.log(`   ⚠️ ${a}`);

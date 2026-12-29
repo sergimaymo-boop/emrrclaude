@@ -41,6 +41,10 @@ from zoneinfo import ZoneInfo
 BASE_URL = "https://emrrclaude.vercel.app"
 RALLY_TEST_URL = f"{BASE_URL}/api/rally-test/last"
 PORTFOLIO_URL = f"{BASE_URL}/api/rally-scan/ibk-portfolio"
+# Cuadre de la foto consigo misma (29-dic-2026): el servidor contrasta las acciones leídas con
+# el valor de mercado de la propia foto y devuelve las posiciones ya corregidas. Es el MISMO
+# cálculo que usa la tarjeta de la web (api/_lib/rallyTestCartera.js): un solo sitio.
+CUADRE_URL = f"{BASE_URL}/api/rally-test/cuadre"
 YAHOO_CHART = "https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d&includePrePost=false"
 
 MAIL_FROM_ACCOUNT = "sergimaymo@gmail.com"
@@ -100,12 +104,20 @@ REGISTRO = {
     "DELL": {"units": 11.4248, "cost": 376.13, "base": 376.13, "fx": 1.0815, "currency": "USD"},
     "CRWD": {"units": 12.36,   "cost": 271.58, "base": 271.58, "fx": 1.0815, "currency": "USD"},
     "AMD":  {"units": 8.63,    "cost": 490.29, "base": 490.29, "fx": 1.0815, "currency": "USD"},
-    "PANW": {"units": 11.63,   "cost": 461.96, "base": 461.96, "fx": 1.0815, "currency": "USD"},
+    # 29-dic-2026: foto del 28-dic. El lector volvió a leer Palo Alto como "ANT 18"; este
+    # agente dio por buenas las 18 acciones (la corrección de abajo solo valía para la foto
+    # del 3-dic) y los cinco emails del 28 y 29-dic salieron inflados un 10% (24.156 € frente
+    # a los 21.548 € que marca la propia foto). Las otras cuatro posiciones se leyeron igual
+    # que el 3-dic; lo que falta hasta el valor de mercado de la foto da PANW ≈ 13,97 acciones
+    # (11,63 del 3-dic + ≈2,34 compradas después: el efectivo bajó de 1.055 a 326 €). El precio
+    # de esa compra NO consta: esas 2,34 cuentan desde el precio de la hora de la foto del
+    # 28-dic (498,16 $ con el EUR/USD a 1,0671), así que base = cost = media ponderada 468,02
+    # y fx = 1,0789. Pendiente de que Sergi confirme en IBK el número exacto de acciones.
+    "PANW": {"units": 13.97,   "cost": 468.02, "base": 468.02, "fx": 1.0789, "currency": "USD"},
 }
-OCR_ALIAS = {"ANT": "PANW"}   # lecturas erróneas conocidas del OCR de la foto
-# Lecturas de unidades erróneas conocidas, POR FOTO (loadedAt): solo corrigen esa foto;
-# una foto nueva se lee con normalidad.
-OCR_UNITS_FOTO = {"2026-12-03T20:25:33.865Z": {"PANW": 11.63}}
+# Las lecturas erróneas del lector de fotos ("ANT" por PANW, unidades que no cuadran) ya NO
+# se corrigen aquí con tablas a mano por foto: las resuelve el cuadre del servidor
+# (CUADRE_URL), que vale para cualquier foto nueva.
 YAHOO_SUFFIX = {"US": "", "PA": ".PA", "AS": ".AS", "XETRA": ".DE", "MI": ".MI", "MC": ".MC",
                 "BR": ".BR", "LSE": ".L", "SW": ".SW", "LS": ".LS", "HE": ".HE", "CO": ".CO",
                 "ST": ".ST", "OL": ".OL", "VI": ".VI", "IR": ".IR"}
@@ -381,6 +393,74 @@ def foto_plausible(foto, last_good_nav):
             return False, f"unidades ilegibles en {p.get('symbol', '?')}"
     return True, "ok"
 
+
+def cuadre_de_la_foto(foto, state, calidad):
+    """Cuadre de la foto consigo misma, calculado por el servidor (CUADRE_URL): Σ acciones ×
+    precio de la hora de la foto = valor de mercado de su cabecera. Devuelve la forma mínima
+    {cuadra, posiciones, notas} o None si no se ha podido obtener (se reintenta en la próxima
+    pasada y, mientras, la foto NO se adopta).
+    29-dic-2026: antes las unidades leídas se daban por buenas con un contraste de ±30% contra
+    los precios de HOY; "ANT 18" (Palo Alto mal leído) pasó ese filtro dos fotos seguidas."""
+    la = foto.get("loadedAt")
+    guardados = state.get("cuadres") or {}
+    try:
+        r = fetch_json(CUADRE_URL)
+        if not r.get("ok") or r.get("loadedAt") != la:
+            raise RuntimeError("el servidor contrastó otra foto" if r.get("ok") else "respuesta no válida")
+        c = {
+            "cuadra": (r.get("cuadre") or {}).get("cuadra"),
+            "posiciones": [{k: x.get(k) for k in ("ticker", "unidades", "simboloLeido", "unidadesLeidas", "estado")}
+                           for x in r.get("posiciones") or []],
+            "notas": list(r.get("notas") or []),
+        }
+        if r.get("definitivo"):
+            # Copia local del resultado definitivo: respaldo si el servidor falla otro día.
+            guardados = {la: c, **{k: v for k, v in guardados.items() if k != la}}
+            state["cuadres"] = dict(list(guardados.items())[:5])
+        return c
+    except Exception as e:
+        if la in guardados:
+            calidad.append(f"⚠ No se pudo pedir el cuadre de la foto al servidor ({e}); se usa el que quedó guardado.")
+            return guardados[la]
+        calidad.append(f"⚠ No se ha podido contrastar la foto de IBK con su valor de mercado ({e}) — "
+                       "se usa el último registro de unidades y se reintenta en la próxima pasada.")
+        return None
+
+
+def unidades_desde_cuadre(c, registro_vivo, calidad):
+    """(unidades, deducidas) a partir del cuadre. unidades = None si la foto NO cuadra con su
+    propio valor de mercado: entonces no se adopta. `deducidas` = tickers cuyas acciones salen
+    del valor de la foto (su fila se leyó mal): nunca se interpretan como una venta."""
+    for n in c.get("notas") or []:
+        calidad.append(n if n.startswith("⚠") else f"⚠ {n}")
+    cuadra = c.get("cuadra")
+    if cuadra is False:
+        calidad.append("⚠ Foto de IBK NO adoptada (no cuadra con su propio valor de mercado): se usa el último "
+                       "registro de unidades. Vuelve a subir las capturas: la cabecera y la tabla de posiciones completa.")
+        return None, set()
+    unidades, deducidas, ignorados = {}, set(), []
+    for x in c.get("posiciones") or []:
+        t, u = x.get("ticker"), x.get("unidades")
+        if not t or not (finite(u) and u > 0):
+            continue
+        if t not in REGISTRO:
+            ignorados.append(f"{t} {float(u):g}")
+            continue
+        if cuadra is None and x.get("simboloLeido") != t:
+            # Fila de lectura dudosa que no se ha podido contrastar: manda el registro.
+            ref = (registro_vivo.get(t) or {}).get("units")
+            if finite(ref) and ref > 0:
+                calidad.append(f"⚠ {t}: la fila «{x.get('simboloLeido')}» de la foto no se ha podido contrastar; "
+                               f"se mantienen las {ref:g} acciones del registro")
+                u = ref
+        unidades[t] = unidades.get(t, 0.0) + float(u)
+        if x.get("estado") == "DEDUCIDA":
+            deducidas.add(t)
+    if ignorados:
+        calidad.append(f"⚠ La foto de IBK trae valores que no están en el registro de la cartera y se ignoran: {', '.join(ignorados)}. "
+                       "Si alguno es una posición real, hay que actualizar el registro.")
+    return (unidades or None), deducidas
+
 # ── núcleo ───────────────────────────────────────────────────────────────────
 
 def valorar(unidades, eurusd, calidad, precios_cache):
@@ -434,11 +514,15 @@ def sanear_unidades(unidades, referencia, calidad, origen):
     return out
 
 
-def detectar_eventos(unidades_foto, registro_vivo, filas):
+def detectar_eventos(unidades_foto, registro_vivo, filas, deducidas=frozenset()):
     eventos = []
     for t, info in registro_vivo.items():
         antes = info["units"]
         ahora = unidades_foto.get(t, 0.0)
+        # Acciones DEDUCIDAS del valor de la foto (fila mal leída): la cifra es aproximada y
+        # no demuestra una venta. Si la posición desaparece del todo (0), sí cuenta.
+        if ahora > 0 and t in deducidas:
+            continue
         if ahora < antes * 0.95:
             eventos.append(("STOP", f"{t}: {antes:g} → {ahora:g} uds en la foto de IBK (¿saltó su trailing o hubo venta?)"))
     for f in filas:
@@ -819,34 +903,22 @@ def main():
     registro_vivo = {t: {"units": u} for t, u in sanear_unidades(
         {t: v["units"] for t, v in registro_vivo.items()}, REGISTRO, calidad, "el registro vivo").items()}
     unidades = {t: v["units"] for t, v in registro_vivo.items()}
-    foto_nueva = False
+    unidades_foto, foto_nueva, deducidas, cuadra = None, False, set(), None
     if foto:
         ok, motivo = foto_plausible(foto, state.get("lastGoodNav"))
         if ok:
-            unidades_foto = {}
-            # 18-dic-2026: la foto del 3-dic trajo del OCR tickers que no son posiciones
-            # (CORE, MICRO, ZF, FT, SP) y PANW leído como "ANT"; el agente los valoró como
-            # cartera durante dos semanas. Solo se aceptan símbolos del REGISTRO de mano; el
-            # resto se avisa en el bloque de calidad y NO entra en valoración ni en stops.
-            ignorados = []
-            for p in foto.get("positions") or []:
-                sym = OCR_ALIAS.get(base_symbol(p.get("symbol")), base_symbol(p.get("symbol")))
-                if sym not in REGISTRO:
-                    ignorados.append(f"{sym} {float(p['quantity']):g}")
-                    continue
-                unidades_foto[sym] = unidades_foto.get(sym, 0.0) + float(p["quantity"])
-            for sym, u in OCR_UNITS_FOTO.get(foto.get("loadedAt"), {}).items():
-                if sym in unidades_foto:
-                    unidades_foto[sym] = u
-            if ignorados:
-                calidad.append(f"⚠ La foto de IBK trae símbolos que no están en el registro de la cartera y se ignoran: {', '.join(ignorados)}. Si alguno es una posición real, hay que actualizar el registro.")
-            unidades_foto = sanear_unidades(unidades_foto, {**registro_vivo, **{t: {"units": v["units"]} for t, v in REGISTRO.items()}}, calidad, "la foto de IBK")
-            foto_nueva = foto.get("loadedAt") != state.get("lastFotoAt")
+            # 18-dic-2026: la foto del 3-dic trajo del lector símbolos que no son posiciones
+            # (CORE, MICRO, ZF, FT, SP) y PANW como "ANT". 29-dic-2026: la del 28-dic, igual, y
+            # las 18 acciones de "ANT" se dieron por buenas. Ahora las unidades salen del
+            # cuadre de la foto consigo misma; solo se aceptan símbolos del REGISTRO de mano.
+            c = cuadre_de_la_foto(foto, state, calidad)
+            if c is not None:
+                cuadra = c.get("cuadra")
+                unidades_foto, deducidas = unidades_desde_cuadre(c, registro_vivo, calidad)
+                # Una foto sin contrastar todavía no cuenta como "nueva": su email espera.
+                foto_nueva = foto.get("loadedAt") != state.get("lastFotoAt")
         else:
-            unidades_foto = None
             calidad.append(f"⚠ Foto de IBK descartada ({motivo}) — se usa el último registro de unidades.")
-    else:
-        unidades_foto = None
 
     try:
         eurusd = cotizar("EURUSD=X")["precio"]
@@ -857,9 +929,10 @@ def main():
     cache = {}
     filas = valorar(unidades_foto if unidades_foto else unidades, eurusd, calidad, cache)
 
-    # Contraste de las UNIDADES leídas: Σ uds × precio de hoy ≈ valor de mercado de la foto
-    # (±30%: la foto puede ser de días atrás). Caza una unidad mal leída (×10), no el día a día.
-    if unidades_foto and finite(foto.get("valMdoEur")) and foto["valMdoEur"] > 0:
+    # RESPALDO, solo si el servidor no ha podido contrastar la foto (cuadra = None): Σ uds ×
+    # precio de HOY ≈ valor de mercado de la foto (±30%: la foto puede ser de días atrás).
+    # Con la foto ya cuadrada a su hora no se aplica: descartaría una foto buena y antigua.
+    if unidades_foto and cuadra is None and finite(foto.get("valMdoEur")) and foto["valMdoEur"] > 0:
         v_hoy = sum(f["valor"] for f in filas if not f.get("sin_dato"))
         if v_hoy > 0 and abs(v_hoy / foto["valMdoEur"] - 1) > UNITS_VALUE_TOL:
             # 22-oct-2026: una foto cuyas unidades no cuadran con su propio valor de mercado
@@ -868,7 +941,7 @@ def main():
             unidades_foto = None
             filas = valorar(unidades, eurusd, calidad, cache)
 
-    eventos = detectar_eventos(unidades_foto or {}, registro_vivo, filas) if unidades_foto else \
+    eventos = detectar_eventos(unidades_foto or {}, registro_vivo, filas, deducidas) if unidades_foto else \
         detectar_eventos({}, {}, filas)
     stop_eventos = [e for e in eventos if e[0] == "STOP"]
     for e in eventos:
@@ -962,7 +1035,10 @@ def main():
     reg_end = max((f["q"].get("regEnd") or 0) for f in ok_filas) if ok_filas else 0
     # Sesión de hoy: 15 min de margen tras el cierre; de un día anterior: ya está asentada.
     tras_cierre = todas_cerradas and (sesion < hoy or ahora_utc.timestamp() >= reg_end + 15 * 60)
-    toca_diaria = tras_cierre and state.get("lastValuationDate") != sesion
+    # 29-dic-2026: solo hacia delante. Con "distinta de la última" bastaba que Yahoo perdiese
+    # un rato la vela del último día (pasó el 29-dic a la 01:04) para que saliera otra vez la
+    # valoración de la sesión ANTERIOR y, al volver la vela, una tercera de la misma noche.
+    toca_diaria = tras_cierre and (state.get("lastValuationDate") or "") < sesion
     if force or toca_diaria or foto_nueva:
         motivo_v = "valoración al cierre" if todas_cerradas else ("foto nueva de IBK" if foto_nueva else "valoración")
         cab = f"CarteraIBK · Rally-Test · {datetime.now(TZ).strftime('%d/%m %H:%M')} · {motivo_v} — sin operaciones"

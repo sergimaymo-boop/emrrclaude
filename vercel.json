@@ -46,6 +46,7 @@
     { "source": "/api/rally-test/last",        "destination": "/api/rally-scan?action=test-last"     },
     { "source": "/api/rally-test/news",        "destination": "/api/rally-scan?action=test-news"     },
     { "source": "/api/rally-test/cartera",     "destination": "/api/rally-scan?action=test-cartera"  },
+    { "source": "/api/rally-test/cuadre",      "destination": "/api/rally-scan?action=test-cuadre"   },
     { "source": "/api/scan-snapshot/start",    "destination": "/api/scan-snapshot?action=start"    },
     { "source": "/api/scan-snapshot/continue", "destination": "/api/scan-snapshot?action=continue" },
     { "source": "/api/scan-snapshot/last",     "destination": "/api/scan-snapshot?action=last"     },
