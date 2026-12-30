@@ -146,6 +146,22 @@ const rEntera = cuadrarFoto({ posiciones: [{ simbolo: "MRNA", unidades: 555 }, {
 assert.equal(rEntera.cuadre.cuadra, true, "«555» por 5,55 sí es un decimal perdido");
 assert.ok(Math.abs(de(rEntera, "MRNA").unidades - 5.55) < 1e-9);
 
+// La fila dudosa se resuelve ANTES de sospechar de las demás. Aquí, dividir MRNA entre 10
+// también dejaría la foto cuadrada (12 × 370,37 + 10 × 500 = 1,2 × 370,37 + 18 × 500): con el
+// orden cambiado saldría «MRNA 1,2 y Palo Alto 18», que es falso.
+const rOrden = cuadrarFoto({ posiciones: [{ simbolo: "MRNA", unidades: 12 }, { simbolo: "ANT", unidades: 18 }], valMdoEur: 12 * 370.37 + 10 * 500, precios: precios({ MRNA: 370.37, PANW: 500 }), eurusd: 1 });
+assert.equal(rOrden.cuadre.cuadra, true);
+assert.equal(de(rOrden, "MRNA").unidades, 12, "una cifra bien leída no se toca mientras haya una fila dudosa sin resolver");
+assert.equal(de(rOrden, "MRNA").estado, "LEIDA");
+assert.equal(de(rOrden, "PANW").unidades, 10);
+assert.equal(de(rOrden, "PANW").estado, "DEDUCIDA");
+// Dos cosas mal a la vez (fila dudosa que no se puede deducir + un decimal perdido en otra):
+// hay más de una forma de dejarla cuadrada, así que no se adivina ninguna.
+const rDos = cuadrarFoto({ posiciones: [{ simbolo: "MRNA", unidades: 2028 }, { simbolo: "DELL", unidades: 10 }, { simbolo: "ANT", unidades: 18 }], valMdoEur: 20.28 * 100 + 10 * 30 + 18 * 500, precios: precios({ MRNA: 100, DELL: 30, PANW: 500 }), eurusd: 1 });
+assert.equal(rDos.cuadre.cuadra, false, "con una fila dudosa que no se puede deducir no se corrige nada más: se dice que no cuadra");
+assert.equal(de(rDos, "MRNA").unidades, 2028);
+assert.equal(de(rDos, "PANW").estado, "LEIDA");
+
 // ── 7. Sin valor de la foto o sin precio: no se ha podido contrastar (ni bien ni mal) ────
 const rSinVal = cuadrarFoto({ posiciones: leidas(FOTO_28DIC), valMdoEur: null, precios: precios(PRECIOS_28DIC), eurusd: FX_28DIC });
 assert.equal(rSinVal.cuadre.cuadra, null);
@@ -249,9 +265,30 @@ assert.equal(res.status, 200);
 assert.equal(res.body.origen, "DISPOSITIVO");
 assert.equal(res.body.cuadre.cuadra, true);
 assert.equal(kv.writes.length, escriturasAntes, "la foto de un dispositivo no se guarda en el servidor");
+// Lo guardado es de la foto del espejo: una foto de dispositivo se calcula SIEMPRE con lo que trae.
+const otraFecha = "2026-12-28T14:55:50.000Z";
+const claveAjena = `ibk_cuadre:${CUADRE_VERSION}:${otraFecha}`;
+kv.store.set(claveAjena, { ok: true, marca: "GUARDADO_DE_OTRA_FOTO", posiciones: [], noReconocidos: [], notas: [], cuadre: { cuadra: true } });
+res = await pide({ method: "POST", body: { ...FOTO_28DIC, loadedAt: otraFecha } });
+assert.equal(res.body.origen, "DISPOSITIVO", "a una foto de dispositivo no se le sirve un cuadre guardado");
+assert.equal(res.body.marca, undefined);
+assert.equal(res.body.posiciones.length, 5);
+kv.store.delete(claveAjena);
 res = await pide({ method: "POST", body: { positions: "no" } });
 assert.equal(res.status, 400);
 assertEnvelope(res, "cuadre con cuerpo inválido");
+// Los límites del cuerpo se comprueban ANTES de pedir un solo precio (el endpoint no lleva clave).
+pedidos.length = 0;
+res = await pide({ method: "POST", body: { ...otra, positions: Array.from({ length: 51 }, () => ({ symbol: "MRNA", quantity: 1, currency: "USD" })) } });
+assert.equal(res.status, 400);
+assert.equal(res.body.error, "TOO_MANY_POSITIONS");
+res = await pide({ method: "POST", body: { ...otra, positions: [{ symbol: "MRNA", quantity: "veinte", currency: "USD" }] } });
+assert.equal(res.status, 400);
+assert.equal(res.body.error, "INVALID_POSITION_QUANTITY");
+res = await pide({ method: "POST", body: { ...otra, valMdoEur: "mucho" } });
+assert.equal(res.status, 400);
+assert.equal(res.body.error, "INVALID_VAL_MDO_EUR");
+assert.equal(pedidos.length, 0, "un cuerpo inválido no llega a pedir precios");
 
 // Sin velas de 5 min (foto de hace meses): cierres diarios, tolerancia ancha y NO se guarda.
 kv.store.set("last_ibk_portfolio", { ...FOTO_28DIC, loadedAt: "2026-06-02T15:00:00.000Z" });
