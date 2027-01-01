@@ -39,7 +39,9 @@ export async function handler(req, res) {
   }
 
   const env = getEnv();
-  const result = await cascadeHistory(BENCHMARK, 260, {
+  // 400 días naturales → ruta "2y" de Yahoo (~500 velas). Con 260 (251 velas) la EMA200 salía
+  // sin calentar: 724,95 frente a 727,44 con 10 años de histórico (1-ene-2027), un 0,35% baja.
+  const result = await cascadeHistory(BENCHMARK, 400, {
     TWELVE_DATA_API_KEY: isConfiguredSecret(env.TWELVE_DATA_API_KEY) ? env.TWELVE_DATA_API_KEY : null,
   });
 

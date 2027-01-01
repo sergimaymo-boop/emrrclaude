@@ -92,7 +92,7 @@ async function fetchBenchmarkBars() {
     const spyResult = await raceBenchmarkHistory(270, { EODHD_API_KEY: env.EODHD_API_KEY, TWELVE_DATA_API_KEY: env.TWELVE_DATA_API_KEY });
     if (spyResult.ok && spyResult.bars.length >= 61) {
       const bars = spyResult.bars;
-      saveBenchmarkBars(bars); // fire-and-forget
+      saveBenchmarkBars(bars, spyResult); // fire-and-forget (no guarda una serie incompleta o en curso)
       return bars;
     }
   } catch { /* no benchmark — RS falls back to neutral 50 */ }

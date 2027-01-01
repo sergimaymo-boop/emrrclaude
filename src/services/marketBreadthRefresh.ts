@@ -54,6 +54,8 @@ export interface MarketBreadthResult {
   rankBaseUp?: number;
   sample?: { analyzed: number; skipped: number; adNet: number };
   spyBullish?: boolean | null;
+  /** Sesión de los cierres usados (la más frecuente entre los valores de cada región). */
+  sessionDates?: { usa: string | null; europe: string | null } | null;
   activeMarkets?: string[];
   cachedAtUtc?: string;
   fromCache?: boolean;

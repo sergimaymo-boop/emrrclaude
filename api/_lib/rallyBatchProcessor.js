@@ -39,7 +39,7 @@ export async function fetchSpyBars() {
       FMP_API_KEY:         env.FMP_API_KEY,
     });
     if (result.ok && result.bars.length >= 61) {
-      saveBenchmarkBars(result.bars); // fire-and-forget
+      saveBenchmarkBars(result.bars, result); // fire-and-forget (no guarda una serie incompleta o en curso)
       return result.bars;
     }
     return [];

@@ -93,29 +93,76 @@ function trimFormingBar(bars, providerSymbol, openMarkets, todayUtc) {
 // SPY bajo/sobre su EMA200 → régimen primario (override del veredicto). El SPY (región USA)
 // también se recorta si EE.UU. está abierto, para que RS y el override usen el último cierre completo.
 const SPY_REGIME_KEY = "spy_bullish_last";
+// SERIE DEL RÉGIMEN (1-ene-2027): la EMA200 necesita calentamiento. El SPY de referencia que
+// comparten los módulos trae 1 año (251 velas) y con eso la media salía desviada (724,95 con
+// una fórmula y 731,23 con la otra, cuando con 10 años de histórico es 727,44): el 30-dic-2026
+// amplitud decía «alcista» y Optimal «defensivo» en el MISMO cálculo. Para el régimen se pide la
+// serie de 2 años (~500 velas, la misma profundidad que cada ticker del scan; caché en memoria
+// de 15 min), con la que las dos fórmulas quedan a menos de un 0,1% de la referencia. Si no
+// llega, se usa la de 1 año como antes. La fuerza relativa sigue usando la de 1 año (spyBars).
+const REGIME_MIN_BARS = 400;
+async function fetchSpyRegimeBars(openMarkets, todayUtc) {
+  try {
+    const hist = await fetchEodhdHistoricalBars("SPY.US", { fromDate: null });
+    if (!hist?.ok || !Array.isArray(hist.bars)) return null;
+    const bars = trimFormingBar(hist.bars, "SPY.US", openMarkets, todayUtc);
+    return bars.length >= REGIME_MIN_BARS ? bars : null;
+  } catch { return null; }
+}
 async function resolveSpyContext(openMarkets = [], todayUtc = "") {
   try {
     let spyBars = await fetchSpyBars();
     spyBars = trimFormingBar(spyBars, "SPY.US", openMarkets, todayUtc);
-    if (Array.isArray(spyBars) && spyBars.length >= 200) {
-      const closes = spyBars.map((b) => b.close).filter((v) => Number.isFinite(v));
+    const regimeBars = (await fetchSpyRegimeBars(openMarkets, todayUtc)) ?? spyBars;
+    if (Array.isArray(regimeBars) && regimeBars.length >= 200) {
+      const closes = regimeBars.map((b) => b.close).filter((v) => Number.isFinite(v));
       const ema200 = calculateEma(closes, 200);
       const last = closes.at(-1);
       const spyBullish = (Number.isFinite(ema200) && Number.isFinite(last)) ? last > ema200 : null;
       if (spyBullish !== null) {
         // Persistir el régimen para reusarlo si una próxima ejecución no logra el histórico.
         await kvSet(SPY_REGIME_KEY, { spyBullish, atUtc: new Date().toISOString() }, SNAPSHOT_TTL_S).catch(() => {});  // 4ª auditoría: 72h dejaba 0h de holgura el lunes
-        return { spyBars, spyBullish, spyRegimeStale: false };
+        return { spyBars, regimeBars, spyBullish, spyRegimeStale: false };
       }
     }
     // Histórico SPY no disponible (Yahoo rate-limita la IP de Vercel durante el scan) → reusar el
     // último régimen conocido (alcista/bajista de ayer sigue siendo válido para la anotación de tendencia).
     const cached = await kvGet(SPY_REGIME_KEY).catch(() => null);
     if (cached && typeof cached.spyBullish === "boolean") {
-      return { spyBars: spyBars ?? [], spyBullish: cached.spyBullish, spyRegimeStale: true };
+      return { spyBars: spyBars ?? [], regimeBars: regimeBars ?? [], spyBullish: cached.spyBullish, spyRegimeStale: true };
     }
-    return { spyBars: spyBars ?? [], spyBullish: null, spyRegimeStale: false };
-  } catch { return { spyBars: [], spyBullish: null, spyRegimeStale: false }; }
+    return { spyBars: spyBars ?? [], regimeBars: regimeBars ?? [], spyBullish: null, spyRegimeStale: false };
+  } catch { return { spyBars: [], regimeBars: [], spyBullish: null, spyRegimeStale: false }; }
+}
+
+// SESIÓN DE LOS DATOS (1-ene-2027): el panel enseñaba la HORA del cálculo, no de qué sesión
+// eran los cierres. El 31-dic-2026 el cron corrió a las 01:57 UTC, Yahoo no servía aún la vela
+// del día y todo se calculó con los cierres del 30 sin decirlo. Se cuenta la fecha de la última
+// vela de cada valor, por región, y se publica la más frecuente.
+function addSessionDate(fechas, providerSymbol, bars) {
+  const d = bars?.[bars.length - 1]?.date;
+  if (typeof d !== "string") return;
+  const region = regionOfSymbol(providerSymbol);
+  fechas[region] = fechas[region] ?? {};
+  fechas[region][d] = (fechas[region][d] ?? 0) + 1;
+}
+function mergeSessionDates(a, b) {
+  const out = {};
+  for (const src of [a ?? {}, b ?? {}]) {
+    for (const [region, porFecha] of Object.entries(src)) {
+      if (!porFecha || typeof porFecha !== "object") continue;
+      out[region] = out[region] ?? {};
+      for (const [d, n] of Object.entries(porFecha)) if (Number.isFinite(n)) out[region][d] = (out[region][d] ?? 0) + n;
+    }
+  }
+  return out;
+}
+function summarizeSessionDates(fechas) {
+  const moda = (porFecha) => {
+    const e = Object.entries(porFecha ?? {}).sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? 1 : -1));
+    return e.length ? e[0][0] : null;
+  };
+  return { usa: moda(fechas?.USA), europe: moda(fechas?.Europe) };
 }
 
 // Mantiene los 15 mejores candidatos del ranking al fusionar batches.
@@ -133,6 +180,7 @@ async function processBatch(assets, spyBars, opts = {}) {
       if (!hist.ok || !Array.isArray(hist.bars) || hist.bars.length < 60) return null;
       const bars = trimFormingBar(hist.bars, asset.providerSymbol, openMarkets, todayUtc);
       if (bars.length < 60) return null;
+      const lastDate = bars[bars.length - 1]?.date ?? null;
       const tech = calculateTechnicals(bars, spyBars);
       const signals = computeTickerBreadthSignals(tech.ok ? tech : { technicals: null }, bars);
       const ft = computeTickerRankFeatures(bars);
@@ -150,7 +198,7 @@ async function processBatch(assets, spyBars, opts = {}) {
       const o26ft = computeOptimal2026Features(bars, spyBars);
       const o26 = o26ft ? scoreOptimal2026(o26ft) : null;
       const o26Cand = (o26ft && o26) ? { sym: asset.providerSymbol, score: o26.score, raw: o26.raw, ft: o26ft } : null;
-      return { signals, cand, fabCand, f01Cand, o26Cand };
+      return { signals, cand, fabCand, f01Cand, o26Cand, sym: asset.providerSymbol, lastDate };
     } catch { return null; }
   }));
   const agg = emptyBreadthAggregator();
@@ -158,7 +206,9 @@ async function processBatch(assets, spyBars, opts = {}) {
   const fable5 = [];
   const fable01 = [];
   const optimal2026 = [];
+  const fechas = {};
   for (const r of results) {
+    if (r?.lastDate) addSessionDate(fechas, r.sym, [{ date: r.lastDate }]);
     foldTickerSignals(agg, r?.signals ?? null);
     if (r?.cand) candidates.push(r.cand);
     if (r?.fabCand) fable5.push(r.fabCand);
@@ -170,7 +220,7 @@ async function processBatch(assets, spyBars, opts = {}) {
   fable01.sort((a, b) => b.score - a.score);
   // Optimal2026 ordena por `raw` (score crudo del backtest) para preservar el ranking exacto.
   optimal2026.sort((a, b) => (b.raw ?? b.score) - (a.raw ?? a.score));
-  return { agg, candidates: candidates.slice(0, 15), fable5: fable5.slice(0, 15), fable01: fable01.slice(0, 15), optimal2026: optimal2026.slice(0, 10) };
+  return { agg, candidates: candidates.slice(0, 15), fable5: fable5.slice(0, 15), fable01: fable01.slice(0, 15), optimal2026: optimal2026.slice(0, 10), fechas };
 }
 
 async function loadWeights() {
@@ -327,7 +377,7 @@ async function persistFable01(topF01, scanStartedAtUtc, activeMarkets, universeC
 
 // OPTIMAL2026 — persiste el top-3 (dual momentum risk-parity) en su PROPIA clave.
 const OPTIMAL2026_KEY = "optimal2026_v1";
-async function persistOptimal2026(topO26, scanStartedAtUtc, activeMarkets, universeCount, spyBars, spyBullish = null, analizados = Infinity) {
+async function persistOptimal2026(topO26, scanStartedAtUtc, activeMarkets, universeCount, spyBars, spyBullish = null, analizados = Infinity, sessionDates = null) {
   // SUELO DE MUESTRA (5ª auditoría): un apagón de proveedores (<50 tickers analizados) NUNCA
   // debe sobrescribir el snapshot bueno de Optimal Supreme — ni con "CAJA" (0 candidatos) ni,
   // sobre todo, con una allocation calculada sobre los pocos supervivientes del apagón (que no
@@ -359,6 +409,7 @@ async function persistOptimal2026(topO26, scanStartedAtUtc, activeMarkets, unive
       regimeReason: `${regime.regimeReason} · Sin candidatos elegibles — estrategia en CAJA`,
       badge: OPTIMAL_SUPREME_CALIBRATION.badge,
       backtest: OPTIMAL_SUPREME_CALIBRATION.backtest,
+      sessionDates,
       scanStartedAtUtc, cachedAtUtc: new Date().toISOString(),
     }, SNAPSHOT_TTL_S).catch(() => {});
     return;
@@ -414,20 +465,22 @@ async function persistOptimal2026(topO26, scanStartedAtUtc, activeMarkets, unive
     realizedVol10d: vt.realizedVol,
     badge: OPTIMAL_SUPREME_CALIBRATION.badge,
     backtest: OPTIMAL_SUPREME_CALIBRATION.backtest,
+    sessionDates,
     scanStartedAtUtc, cachedAtUtc: new Date().toISOString(),
   };
   await kvSet(OPTIMAL2026_KEY, payload, SNAPSHOT_TTL_S).catch(() => {});
 }
 
 // Al completar el loop: calcula veredicto, persiste cache + histórico (serie A/D para McClellan).
-async function finalizeAndPersist(agg, scanStartedAtUtc, activeMarkets, universeCount, topRank = [], topFab = [], topF01 = [], topO26 = []) {
+async function finalizeAndPersist(agg, scanStartedAtUtc, activeMarkets, universeCount, topRank = [], topFab = [], topF01 = [], topO26 = [], fechas = {}) {
   await persistFable5(topFab, scanStartedAtUtc, activeMarkets, universeCount).catch(() => {});
   const todayUtc = (scanStartedAtUtc ?? "").slice(0, 10);
   // intraday = algún mercado abierto durante el run (manual/dispatch). El cron nocturno corre
   // con todo cerrado → intraday=false. Los runs intradía SIRVEN el cache pero NO contaminan
   // la serie histórica (que debe ser homogénea, solo cierres) para McClellan + feedback.
   const intraday = Array.isArray(activeMarkets) && activeMarkets.length > 0;
-  const { spyBars, spyBullish } = await resolveSpyContext(activeMarkets ?? [], todayUtc);
+  const { spyBars, regimeBars, spyBullish } = await resolveSpyContext(activeMarkets ?? [], todayUtc);
+  const sessionDates = summarizeSessionDates(fechas);
   // FABLE01 — persiste con el régimen SPY (risk-on/off) para el colchón de caja del overlay blindado.
   // agg.total = tickers realmente analizados; <50 = apagón de proveedores, NO señal de
   // mercado. Se pasa para que Supreme/FABLE01 NO sobrescriban su snapshot bueno con una
@@ -436,7 +489,9 @@ async function finalizeAndPersist(agg, scanStartedAtUtc, activeMarkets, universe
   await persistFable01(topF01, scanStartedAtUtc, activeMarkets, universeCount, spyBullish, analizados).catch(() => {});
   // OPTIMAL2026 — dual momentum risk-parity, persiste en su propia clave (independiente).
   // spyBullish (régimen cacheado) como fallback si spyBars llegó vacío este run.
-  await persistOptimal2026(topO26, scanStartedAtUtc, activeMarkets, universeCount, spyBars, spyBullish, analizados).catch(() => {});
+  // El régimen de Supreme se decide con la serie calentada (la misma definición que su backtest:
+  // EMA200 sobre todo el histórico), no con la de 1 año.
+  await persistOptimal2026(topO26, scanStartedAtUtc, activeMarkets, universeCount, regimeBars ?? spyBars, spyBullish, analizados, sessionDates).catch(() => {});
   const history = (await kvGet(HISTORY_KEY).catch(() => null)) ?? [];
   const adNetSeries = Array.isArray(history) ? history.map((h) => h.adNet).filter((v) => Number.isFinite(v)) : [];
   const weights = await loadWeights();
@@ -466,6 +521,7 @@ async function finalizeAndPersist(agg, scanStartedAtUtc, activeMarkets, universe
     rankHorizonDays: RANK_CALIBRATION.horizonDays,
     rankBaseUp: Math.round(RANK_CALIBRATION.baseUp * 100),
     spyBullish,
+    sessionDates,
     activeMarkets,
     universeCount,
     intraday,
@@ -513,15 +569,15 @@ async function handleStart(req, res) {
   const todayUtc = scanStartedAtUtc.slice(0, 10);
   const { spyBars } = await resolveSpyContext(activeMarkets, todayUtc);
 
-  const { agg, candidates, fable5, fable01, optimal2026 } = await processBatch(eligible.slice(0, BATCH_SIZE), spyBars, { openMarkets: activeMarkets, todayUtc });
+  const { agg, candidates, fable5, fable01, optimal2026, fechas } = await processBatch(eligible.slice(0, BATCH_SIZE), spyBars, { openMarkets: activeMarkets, todayUtc });
   const isFinal = batchesTotal <= 1;
 
   if (isFinal) {
-    const payload = await finalizeAndPersist(agg, scanStartedAtUtc, activeMarkets, tickers.length, candidates, fable5, fable01, optimal2026);
+    const payload = await finalizeAndPersist(agg, scanStartedAtUtc, activeMarkets, tickers.length, candidates, fable5, fable01, optimal2026, fechas);
     return sendJson(res, 200, { ...payload, mode: "BREADTH_SCAN", status: "FINAL", isFinal: true });
   }
 
-  const token = encodeToken({ scanStartedAtUtc, activeMarkets, tickers, batchesTotal, batchesCompleted: 1, nextBatchIndex: 1, agg, topRank: candidates, topFab: fable5, topF01: fable01, topO26: optimal2026 });
+  const token = encodeToken({ scanStartedAtUtc, activeMarkets, tickers, batchesTotal, batchesCompleted: 1, nextBatchIndex: 1, agg, topRank: candidates, topFab: fable5, topF01: fable01, topO26: optimal2026, fechas });
   return sendJson(res, 206, {
     ok: false, mode: "BREADTH_SCAN", status: "SCANNING", isFinal: false,
     batchesTotal, batchesCompleted: 1, coveragePercent: Math.round(100 / batchesTotal),
@@ -553,7 +609,8 @@ async function handleContinue(req, res) {
   const todayUtc = (st.scanStartedAtUtc ?? "").slice(0, 10);
   const { spyBars } = await resolveSpyContext(st.activeMarkets ?? [], todayUtc);
 
-  const { agg: batchAgg, candidates: batchCands, fable5: batchFab, fable01: batchF01, optimal2026: batchO26 } = await processBatch(eligible, spyBars, { openMarkets: st.activeMarkets ?? [], todayUtc });
+  const { agg: batchAgg, candidates: batchCands, fable5: batchFab, fable01: batchF01, optimal2026: batchO26, fechas: batchFechas } = await processBatch(eligible, spyBars, { openMarkets: st.activeMarkets ?? [], todayUtc });
+  const mergedFechas = mergeSessionDates(st.fechas, batchFechas);
   const merged = mergeAggregators(st.agg, batchAgg);
   const mergedRank = mergeTopRank(st.topRank ?? [], batchCands);
   const mergedFab = mergeFable5(st.topFab ?? [], batchFab);
@@ -563,11 +620,11 @@ async function handleContinue(req, res) {
   const isFinal = newCompleted >= st.batchesTotal;
 
   if (isFinal) {
-    const payload = await finalizeAndPersist(merged, st.scanStartedAtUtc, st.activeMarkets, st.tickers.length, mergedRank, mergedFab, mergedF01, mergedO26);
+    const payload = await finalizeAndPersist(merged, st.scanStartedAtUtc, st.activeMarkets, st.tickers.length, mergedRank, mergedFab, mergedF01, mergedO26, mergedFechas);
     return sendJson(res, 200, { ...payload, mode: "BREADTH_SCAN", status: "FINAL", isFinal: true });
   }
 
-  const token = encodeToken({ ...st, batchesCompleted: newCompleted, nextBatchIndex: st.nextBatchIndex + 1, agg: merged, topRank: mergedRank, topFab: mergedFab, topF01: mergedF01, topO26: mergedO26 });
+  const token = encodeToken({ ...st, batchesCompleted: newCompleted, nextBatchIndex: st.nextBatchIndex + 1, agg: merged, topRank: mergedRank, topFab: mergedFab, topF01: mergedF01, topO26: mergedO26, fechas: mergedFechas });
   return sendJson(res, 206, {
     ok: false, mode: "BREADTH_SCAN", status: "SCANNING", isFinal: false,
     batchesTotal: st.batchesTotal, batchesCompleted: newCompleted,

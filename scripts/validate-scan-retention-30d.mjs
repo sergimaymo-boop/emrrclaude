@@ -50,6 +50,6 @@ assert.equal(caducidadDe("last_ibk_portfolio"), 180 * DIA, "la cartera IBK sigue
 assert.equal(await kv.saveRallyNews("scan-1", { a: 1 }), true);
 assert.equal(caducidadDe("rally_news:scan-1"), 30 * 60, "las noticias siguen en 30 minutos");
 assert.equal(await kv.saveBenchmarkBars([{ date: "2026-12-29", close: 1 }]), true);
-assert.equal(caducidadDe("benchmark_spy_bars"), 4 * 60 * 60, "el SPY de referencia sigue en 4 horas");
+assert.equal(caducidadDe("benchmark_spy_bars_v2"), 4 * 60 * 60, "el SPY de referencia sigue en 4 horas");
 
 console.log("Scan retention validation OK: los tres scans se guardan 30 días; cartera, noticias y SPY conservan su caducidad.");

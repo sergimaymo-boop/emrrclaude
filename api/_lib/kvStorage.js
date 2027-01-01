@@ -171,14 +171,30 @@ export async function loadLastIBKPortfolio() {
 }
 
 // ─── SPY Benchmark cache (4h TTL) — ensures RS is always calculable ───────────
-const KV_SPY_KEY = "benchmark_spy_bars";
+// Clave v2 (1-ene-2027): la v1 llegó a guardar 4 h una serie con la última sesión en blanco.
+const KV_SPY_KEY = "benchmark_spy_bars_v2";
 // 4 h (25-sep-2026; antes 72 h): un SPY de hace 3 sesiones falseaba la fuerza relativa.
 // Cada motor alinea además el SPY por fecha (copia propia en cada módulo): si aun así el SPY
 // cacheado se queda atrás más de 4 días, la fuerza relativa sale null, no inventada.
 const KV_SPY_TTL_SECONDS = 4 * 60 * 60;
 
-export async function saveBenchmarkBars(bars) {
+// SERIE COMPLETA O NADA (1-ene-2027). `info` = lo que devuelve el proveedor junto a las barras
+// ({ gapDates, lastBarForming }). No se guarda una serie cuya última sesión viene en blanco
+// (hueco de Yahoo: fecha sin cierre POSTERIOR a la última barra válida) ni una con la vela del
+// día aún en curso: durante 4 h todos los módulos habrían calculado con un SPY de otra sesión
+// (visto el 1-ene-2027: amplitud decía «S&P alcista» con el cierre del 30-dic mientras el del
+// 31-dic ya estaba bajo su media de 200). Sin guardar, la siguiente llamada vuelve a pedirla.
+export function benchmarkSeriesIsCacheable(bars, info = {}) {
+  if (!Array.isArray(bars) || bars.length === 0) return false;
+  if (info?.lastBarForming === true) return false;
+  const ultima = bars[bars.length - 1]?.date;
+  if (Array.isArray(info?.gapDates) && typeof ultima === "string" && info.gapDates.some((d) => typeof d === "string" && d > ultima)) return false;
+  return true;
+}
+
+export async function saveBenchmarkBars(bars, info = {}) {
   try {
+    if (!benchmarkSeriesIsCacheable(bars, info)) return false;
     const redis = getRedis();
     if (!redis) return false;
     await redis.set(KV_SPY_KEY, { bars, cachedAtUtc: new Date().toISOString() }, { ex: KV_SPY_TTL_SECONDS });

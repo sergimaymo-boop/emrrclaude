@@ -164,6 +164,19 @@ function fmtPct(v: number | null | undefined, d = 1): string {
 }
 const LIVE_MAX_AGE_MS = 5 * 60 * 1000;
 
+// "2026-12-31" → "31-dic": la sesión de los cierres con los que se calculó el snapshot.
+const MESES_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function fmtSesion(d?: string | null): string | null {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  return `${Number(d.slice(8, 10))}-${MESES_ES[Number(d.slice(5, 7)) - 1]}`;
+}
+function textoSesiones(s?: { usa: string | null; europe: string | null } | null): string {
+  const us = fmtSesion(s?.usa), eu = fmtSesion(s?.europe);
+  if (!us && !eu) return "";
+  if (us && eu && us !== eu) return ` · cierres: EE. UU. ${us} · Europa ${eu}`;
+  return ` · cierres del ${us ?? eu}`;
+}
+
 function fmtDateTime(ms: number | string | null | undefined): string | null {
   if (ms == null) return null;
   const d = new Date(ms);
@@ -625,7 +638,7 @@ export function Optimal2026Panel({ data, onAutoScan, onScan, scanProgress }: Opt
           </div>
           {timestamp && (
             <div style={{ fontSize: 8, color: GRAY, marginTop: 2 }}>
-              Actualizado {timestamp}
+              Actualizado {timestamp}{textoSesiones(data.sessionDates)}
               {data.universeCount != null && (
                 <span style={{ marginLeft: 6, color: "#475569" }}>· {data.universeCount.toLocaleString()} tickers</span>
               )}

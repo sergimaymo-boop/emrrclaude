@@ -160,6 +160,20 @@ const VERDICT_TITLE: Record<string, string> = {
 // por sí mismas (amplitud muy alta = sobrecompra = riesgo). El veredicto sintetiza la dirección.
 const METRIC_MUTED = "#cbd5e1";
 
+// "2026-12-31" → "31-dic". La sesión de los cierres usados, para que la hora del cálculo no
+// se confunda con la fecha del dato (un cálculo de madrugada puede ir con el cierre anterior).
+const MESES_ES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+function fmtSesion(d?: string | null): string | null {
+  if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return null;
+  return `${Number(d.slice(8, 10))}-${MESES_ES[Number(d.slice(5, 7)) - 1]}`;
+}
+function textoSesiones(s?: { usa: string | null; europe: string | null } | null): string {
+  const us = fmtSesion(s?.usa), eu = fmtSesion(s?.europe);
+  if (!us && !eu) return "";
+  if (us && eu && us !== eu) return ` · cierres: EE. UU. ${us} · Europa ${eu}`;
+  return ` · cierres del ${us ?? eu}`;
+}
+
 function fmtTime(iso?: string): string {
   if (!iso) return "—";
   try {
@@ -326,7 +340,7 @@ export function MarketBreadthPanel({ breadth }: Props) {
         <span style={{ fontSize: 9, color: "#475569" }}>
           {breadth.spyBullish === false ? "Régimen SPY bajista (techo aplicado)" : breadth.spyBullish === true ? "Régimen SPY alcista" : ""}
         </span>
-        <span style={{ fontSize: 9, color: "#475569" }}>🕐 {fmtTime(breadth.cachedAtUtc)} (Canarias)</span>
+        <span style={{ fontSize: 9, color: "#475569" }}>🕐 {fmtTime(breadth.cachedAtUtc)} (Canarias){textoSesiones(breadth.sessionDates)}</span>
       </div>
     </section>
   );

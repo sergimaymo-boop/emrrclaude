@@ -52,6 +52,8 @@ export interface Optimal2026Result {
   };
   universeCount?: number;
   activeMarkets?: string[];
+  /** Sesión de los cierres usados (la más frecuente entre los valores de cada región). */
+  sessionDates?: { usa: string | null; europe: string | null } | null;
   scanStartedAtUtc?: string;
   cachedAtUtc?: string;
   error?: string;
