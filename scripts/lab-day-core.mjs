@@ -196,6 +196,57 @@ function seleccionDiversificada(scored, i, K, cc) {
   return sel.sort((a, b) => b.score - a.score || b.mRaw - a.mRaw);
 }
 
+// ─── ESTUDIO 14 (1-ene-2027): "DEJAR CORRER" — extensión OPCIONAL ────────────
+// Con cfg.correr ausente el codepath es EXACTAMENTE el original (anclas bit a bit).
+/** Pesos de una formación SIN rebalancear lo que continúa.
+ *  top = seleccionados; ws = pesos OBJETIVO de v1.1 (pesosDe); prev = Map ti → tenencia actual
+ *  (peso ya derivado por el mercado, en % del patrimonio).
+ *  opt = { modo: "CORRER", tope: null | fracción }  → los que continúan CONSERVAN su peso
+ *          (recortado al tope si lo supera); el capital libre (ventas de los que salen + lo
+ *          recortado) va a los que ENTRAN en proporción a su peso objetivo. Sin entrantes, lo
+ *          recortado va a los que continúan por debajo del tope, en proporción a su objetivo.
+ *        { modo: "BANDA", banda: puntos }       → rebalanceo por UMBRAL (el clásico): si todos
+ *          los que continúan están a ≤ banda puntos de su objetivo no se toca ninguno (los que
+ *          entran se reparten lo que dejan los que salen ∝ objetivo); si ALGUNO se aleja más,
+ *          se rebalancea TODA la cartera al objetivo, como v1.1.
+ *  Devuelve pesos que suman lo mismo que ws. */
+export function pesosCorrer(top, ws, prev, opt) {
+  const K = top.length;
+  const cur = top.map((s) => prev.get(s.ti)?.w ?? null);
+  if (opt.modo !== "CORRER" && opt.modo !== "BANDA") throw new Error("correr: modo desconocido " + opt.modo);
+  if (opt.modo === "BANDA" && cur.some((c, k) => c != null && Math.abs(c - ws[k]) > opt.banda)) return ws.slice();
+  const tope = opt.modo === "CORRER" && opt.tope != null ? opt.tope * 100 : Infinity;
+  const w = new Array(K).fill(0), fijo = new Array(K).fill(false);
+  for (let k = 0; k < K; k++) {
+    if (cur[k] == null) continue;
+    w[k] = Math.min(cur[k], tope); fijo[k] = true;
+  }
+  const total = ws.reduce((s, v) => s + v, 0);
+  const libreAhora = () => total - w.reduce((s, v) => s + v, 0);
+  // Reparte el capital libre entre idxs en proporción a su objetivo, SUMANDO a lo que ya
+  // tienen y sin pasar del tope (lo que tope a uno vuelve a repartirse entre el resto).
+  const reparte = (idxs) => {
+    let pend = idxs.filter((k) => w[k] < tope - 1e-9);
+    for (let vuelta = 0; vuelta <= K && pend.length; vuelta++) {
+      const libre = libreAhora();
+      if (libre <= 1e-9) return;
+      const den = pend.reduce((s, k) => s + ws[k], 0);
+      if (!(den > 0)) return;
+      const sig = [];
+      for (const k of pend) { w[k] = Math.min(tope, w[k] + libre * ws[k] / den); if (w[k] < tope - 1e-9) sig.push(k); }
+      if (sig.length === pend.length) return;            // nadie topó: repartido entero
+      pend = sig;
+    }
+  };
+  const abiertos = [], resto = [];
+  for (let k = 0; k < K; k++) (fijo[k] ? resto : abiertos).push(k);
+  reparte(abiertos);                                     // 1.º los que se operan (entran o salen de banda)
+  reparte(resto);                                        // 2.º si aún queda libre: los que continúan bajo el tope
+  const libre = libreAhora();
+  if (libre > 1e-9) { const den = w.reduce((s, v) => s + v, 0); if (den > 0) for (let k = 0; k < K; k++) w[k] *= total / den; }   // todos en el tope
+  return w;
+}
+
 /**
  * SIMULADOR ÚNICO del día.
  * cfg = {
@@ -258,8 +309,11 @@ export function simular(cfg) {
     const expo = expoFn ? Math.max(0, Math.min(1, expoFn(i))) : 1;
     if (expo < expoMin) expoMin = expo;
     const base = pesosDe(top, i, wcfg);
-    const ws = expoFn ? base.map((w) => w * expo) : base;   // sin overlay: ni un ×1 flotante
+    const ws0 = expoFn ? base.map((w) => w * expo) : base;   // sin overlay: ni un ×1 flotante
     const prev = new Map(hold.map((h) => [h.ti, h]));
+    // ESTUDIO 14: con cfg.correr los que continúan no se rebalancean (pesosCorrer); sin él,
+    // ws ES ws0 (el mismo array) y todo lo de abajo queda bit a bit como estaba.
+    const ws = cfg.correr ? pesosCorrer(top, ws0, prev, cfg.correr) : ws0;
     let dSum = 0;
     const next = top.map((s, k) => ({
       ti: s.ti, w: ws[k],
@@ -272,6 +326,10 @@ export function simular(cfg) {
     }));
     const all = new Set([...prev.keys(), ...next.map((h) => h.ti)]);
     for (const ti of all) dSum += Math.abs((next.find((h) => h.ti === ti)?.w ?? 0) - (prev.get(ti)?.w ?? 0));
+    if (cfg.stats) {                                       // ESTUDIO 14: rotación y nº de órdenes (solo informa)
+      cfg.stats.rot += dSum / 100; cfg.stats.formaciones++;
+      for (const ti of all) if (Math.abs((next.find((h) => h.ti === ti)?.w ?? 0) - (prev.get(ti)?.w ?? 0)) > 0.5) cfg.stats.ordenes++;
+    }
     eq *= 1 - COST_BPS * (dSum / 100);
     hold = next; rebals++;
     cashW = expoFn ? Math.max(0, 100 - next.reduce((s, h) => s + h.w, 0)) : 0;
@@ -285,12 +343,22 @@ export function simular(cfg) {
       let r = 0, wsum = 0;
       for (const h of hold) { wsum += h.w; const x = RET[h.ti][i]; if (x != null) r += (h.w / 100) * x; }
       wsum += cashW;
+      // ESTUDIO 14 (solo informa; no toca r): aportación de cada valor al retorno del día
+      if (cfg.aporte && i > cfg.aporte.a && i <= cfg.aporte.b && wsum > 0) {
+        for (const h of hold) { const x = RET[h.ti][i]; if (x != null) cfg.aporte.m.set(h.ti, (cfg.aporte.m.get(h.ti) ?? 0) + (h.w / wsum) * x); }
+      }
       if (wsum > 0) r = r * (100 / wsum);
       eq *= 1 + r; curve[i] = eq;
       for (const h of hold) { const x = RET[h.ti][i]; if (x != null) h.w *= 1 + x; }
       const tot = hold.reduce((s, h) => s + h.w, 0) + cashW || 1;
       for (const h of hold) h.w = (h.w / tot) * 100;
       cashW = (cashW / tot) * 100;
+      if (cfg.stats && hold.length) {                      // ESTUDIO 14 (solo informa): concentración diaria
+        let mx = 0, s2 = 0;
+        for (const h of hold) { if (h.w > mx) mx = h.w; s2 += (h.w / 100) ** 2; }
+        cfg.stats.dias++; cfg.stats.pesoMaxSum += mx; cfg.stats.nefSum += 1 / s2;
+        if (mx > cfg.stats.pesoMax) cfg.stats.pesoMax = mx;
+      }
       // ── stops a cierre (pico incluye hoy) ──
       if (scfg && scfg.tipo !== "NONE" && hold.length) {
         let salto = false;
@@ -322,6 +390,7 @@ export function simular(cfg) {
               if (cfg.registro) cfg.registro.push({ i, ti: h.ti, entryPx: h.entryPx ?? null, exitPx, peak: h.peak });
               if (intra && exitPx !== px) eq *= 1 + (h.w / 100) * (exitPx / px - 1);   // relleno al nivel, no al cierre
               eq *= 1 - COST_BPS * (h.w / 100);
+              if (cfg.stats) { cfg.stats.rot += h.w / 100; cfg.stats.ordenes++; }       // ESTUDIO 14 (solo informa)
               heldSet.delete(h.ti);
               if (cooldown > 0) vetadoHasta.set(h.ti, i + cooldown);
               if (modoStop === "JUMP") {
