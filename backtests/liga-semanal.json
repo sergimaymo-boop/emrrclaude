@@ -1,39 +1,128 @@
 {
   "descripcion": "Liga de persistencia de retadores: uno solo cuenta si gana 2 auditorías semanales seguidas.",
-  "actualizado": "2026-12-25",
+  "actualizado": "2027-01-01",
   "auditorias": [
-    { "fecha": "2026-10-23", "modo": "manual", "rallyTest": "v1.1 se mantiene", "retadores": [] },
-    { "fecha": "2026-11-12", "modo": "manual (estudio 12)", "rallyTest": "v1.1 se mantiene; 0/150 trailing y 0/24 exposición", "retadores": [] },
-    { "fecha": "2026-12-18", "modo": "manual", "rallyTest": "v1.1 se mantiene; canon reproducido; ventana nueva sep-dic -14,2% media", "retadores": [], "nota": "automática parada 5 viernes seguidos (20-nov a 18-dic)" },
+    {
+      "fecha": "2026-10-23",
+      "modo": "manual",
+      "rallyTest": "v1.1 se mantiene",
+      "retadores": []
+    },
+    {
+      "fecha": "2026-11-12",
+      "modo": "manual (estudio 12)",
+      "rallyTest": "v1.1 se mantiene; 0/150 trailing y 0/24 exposición",
+      "retadores": []
+    },
+    {
+      "fecha": "2026-12-18",
+      "modo": "manual",
+      "rallyTest": "v1.1 se mantiene; canon reproducido; ventana nueva sep-dic -14,2% media",
+      "retadores": [],
+      "nota": "automática parada 5 viernes seguidos (20-nov a 18-dic)"
+    },
     {
       "fecha": "2026-12-25",
       "modo": "automática (primera que termina)",
       "rallyTest": "v1.1 se mantiene; canon reproducido con y sin COVID; ventana nueva 1-sep → 24-dic -10,1% media; estudio 13: H1 y H2 no pasan",
       "retadores": [
-        { "modulo": "rallyTest", "nombre": "H1 momentum robusto a saltos (SINMEJOR / TOPE20)", "gates": "2ce80b0", "resultado": "NO PASA (train y confirmación peores que v1.1)", "estado": "cerrado" },
-        { "modulo": "rallyTest", "nombre": "H2 tres tramos escalonados (TRAMOS3)", "gates": "2ce80b0", "resultado": "NO PASA (confirm media -1,7 pp; peor fase de train -1,4 pp; sí baja la dispersión al 57%)", "estado": "cerrado" },
-        { "modulo": "rallyLeaders", "nombre": "T8 top-8 topes [5,25]", "gates": "c212fda", "resultado": "PASA G1-G9 (confirm +5,0 pp a cadencia 84, 10/10; 50 pb; sin 2026; dejar-uno-fuera; intradía 9/10; ventana nueva +1,1 pp)", "estado": "NOMINADO semana 1 de 2 · DEBILITADO por la auditoría adversarial" },
-        { "modulo": "supreme", "nombre": "recalibración (campeón b200_r21_h1.1 vs 6 retadores)", "resultado": "campeón se mantiene; el retador en observación del 26-ago (b200_r10) no repite; hoy 1.ª victoria de b200_r42 (ruido entre descargas)", "estado": "sin cambios" }
+        {
+          "modulo": "rallyTest",
+          "nombre": "H1 momentum robusto a saltos (SINMEJOR / TOPE20)",
+          "gates": "2ce80b0",
+          "resultado": "NO PASA (train y confirmación peores que v1.1)",
+          "estado": "cerrado"
+        },
+        {
+          "modulo": "rallyTest",
+          "nombre": "H2 tres tramos escalonados (TRAMOS3)",
+          "gates": "2ce80b0",
+          "resultado": "NO PASA (confirm media -1,7 pp; peor fase de train -1,4 pp; sí baja la dispersión al 57%)",
+          "estado": "cerrado"
+        },
+        {
+          "modulo": "rallyLeaders",
+          "nombre": "T8 top-8 topes [5,25]",
+          "gates": "c212fda",
+          "resultado": "PASA G1-G9 (confirm +5,0 pp a cadencia 84, 10/10; 50 pb; sin 2026; dejar-uno-fuera; intradía 9/10; ventana nueva +1,1 pp)",
+          "estado": "NOMINADO semana 1 de 2 · DEBILITADO por la auditoría adversarial"
+        },
+        {
+          "modulo": "supreme",
+          "nombre": "recalibración (campeón b200_r21_h1.1 vs 6 retadores)",
+          "resultado": "campeón se mantiene; el retador en observación del 26-ago (b200_r10) no repite; hoy 1.ª victoria de b200_r42 (ruido entre descargas)",
+          "estado": "sin cambios"
+        }
+      ]
+    },
+    {
+      "fecha": "2027-01-01",
+      "modo": "automática",
+      "rallyTest": "v1.1 se mantiene; canon reproducido con y sin COVID; ventana nueva 1-sep → 31-dic -10,0% media; estudio 14: H1 (dejar correr) y H2 (solo EE. UU.) no pasan. S&P 500 bajo su EMA200 desde el 31-dic: se informa, no se cambia",
+      "retadores": [
+        {
+          "modulo": "rallyTest",
+          "nombre": "H1 dejar correr a los ganadores (CORRER / CORRER40 / BANDA10)",
+          "gates": "e19347d",
+          "resultado": "NO PASA (train -0,7 a -2,8 pp; confirmación plana; sin tope la caída sube 8,8 pp)",
+          "estado": "cerrado"
+        },
+        {
+          "modulo": "rallyTest",
+          "nombre": "H2 universo solo EE. UU.",
+          "gates": "e19347d",
+          "resultado": "NO PASA (tipo no-daña: pierde 2,4-2,7 pp de media y 5 pp en la peor fase de train; 27% de las selecciones históricas fueron europeas)",
+          "estado": "cerrado"
+        },
+        {
+          "modulo": "rallyLeaders",
+          "nombre": "T8 top-8 topes [5,25] — gates nuevos del auditor (estudio 8b)",
+          "gates": "0f8d0c7",
+          "resultado": "NO PASA: falla N1 (a igual volatilidad, train sin 2020 -0,3 pp, 6/10), N3 (sin los listados después de 2016, 2022-25 +1,1 pp, 5/10) y N6 (a igual riesgo en train 8 valores +1,3 pp; 7 y 5 valores +2,2 pp). Pasa N2, N4 y N5",
+          "estado": "CERRADO como decisión de apetito de riesgo"
+        },
+        {
+          "modulo": "supreme",
+          "nombre": "suelo de volatilidad 8%",
+          "gates": "b48b689",
+          "resultado": "NO PASA (tipo no-daña): CAGR -2,7 pp, caída +2,8 pp, MAR -0,17; un solo caso en 10 años (Intertek, 9 entradas sep-dic 2026)",
+          "estado": "cerrado; queda el aviso del panel"
+        }
       ]
     }
   ],
   "candidatos": {
     "rallyTest": [],
-    "rallyLeaders": [
+    "rallyLeaders": [],
+    "supreme": [
       {
-        "nombre": "T8 top-8 topes [5,25]",
-        "script": "scripts/rally-estudio8-top8.mjs",
-        "gatesCommit": "c212fda",
+        "nombre": "b200_r42_h1.1 (revisión cada 42 sesiones)",
         "victorias": 1,
         "primeraVictoria": "2026-12-25",
-        "paraImplementar": "NO basta con repetir G1-G9 (determinista). El 1-ene-2027 debe pasar gates NUEVOS commiteados antes: batir a C0 escalado a la misma volatilidad (train sin 2020 y confirmación, bootstrap de bloques), dejar fuera los 5 valores que más aportan a la diferencia (≥ +1 pp y 7/10), repetir sin los valores listados después de 2016, 84 fases con un día de retraso, intradía con contabilidad de cartera real, y justificar N=8. Si falla: cerrar como decisión de apetito de riesgo.",
-        "auditoriaAdversarial": "2026-12-25: DEBILITADO. Aritmética confirmada por réplica independiente y sin lookahead, pero: dial de concentración monótono (N=5 68,9% … N=12 49,1% de confirmación; por train saldría 5), frente a C0 con la misma volatilidad +1,6 pp/año (IC95 0,0 a +3,2), cinco valores (WDC, PLTR, MU, VRT, ENR) = 94% de la diferencia, sin los listados después de 2016 la ventaja cae a +2,4 pp (2022-25: +1,1 pp, 5/10), la ventana nueva es ruido y G9 no podía fallar. Detalle en docs/auditoria-semanal/2026-12-25.md §C6."
+        "nota": "regla de persistencia de recalibrate-supreme.mjs: debe repetir en la PRÓXIMA recalibración; en 5 recalibraciones han salido 4 ganadores distintos"
       }
     ],
-    "supreme": [
-      { "nombre": "b200_r42_h1.1 (revisión cada 42 sesiones)", "victorias": 1, "primeraVictoria": "2026-12-25", "nota": "regla de persistencia de recalibrate-supreme.mjs: debe repetir en la PRÓXIMA recalibración; en 5 recalibraciones han salido 4 ganadores distintos" },
-      { "nombre": "suelo de volatilidad 8% (excluir valores bajo OPA en efectivo)", "victorias": 0, "nota": "sin estudiar todavía; gate tipo 'no daña' + recuento de casos (el universo superviviente casi no contiene opadas)" }
-    ],
     "sp500": []
-  }
+  },
+  "cerrados": [
+    {
+      "modulo": "rallyLeaders",
+      "nombre": "T8 top-8 topes [5,25]",
+      "cerrado": "2027-01-01",
+      "motivo": "dial de concentración (apetito de riesgo), no una mejora; no reabrir sin ≥1 año de datos nuevos",
+      "estudios": "7, 8 (c212fda) y 8b (0f8d0c7)"
+    },
+    {
+      "modulo": "supreme",
+      "nombre": "suelo de volatilidad 8%",
+      "cerrado": "2027-01-01",
+      "motivo": "no pasa el no-daña; un solo caso histórico"
+    },
+    {
+      "modulo": "rallyTest",
+      "nombre": "dejar correr a los ganadores / solo EE. UU. (estudio 14)",
+      "cerrado": "2027-01-01",
+      "motivo": "no pasan; el rebalanceo completo y Europa aportan"
+    }
+  ]
 }

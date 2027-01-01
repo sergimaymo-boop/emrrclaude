@@ -7,6 +7,12 @@ name: Market Breadth Daily
 on:
   schedule:
     - cron: "30 21 * * 1-5" # ~21:30 UTC, tras el cierre de EE.UU., lun-vie
+    # Segunda pasada de madrugada (1-ene-2027). GitHub retrasa a veces la de las 21:30 varias
+    # horas; si cae entre la 01:00 y las 03:00 UTC, Yahoo todavía no sirve la vela del día y el
+    # cálculo sale con los cierres de la víspera (pasó el 31-dic-2026, a las 01:57). A las 04:00
+    # UTC la vela de EE. UU. ya está. No duplica nada: el histórico guarda un registro por sesión
+    # y el panel dice de qué sesión son sus cierres.
+    - cron: "0 4 * * 2-6"   # 04:00 UTC de martes a sábado = madrugada siguiente a cada sesión
   workflow_dispatch: {}      # disparo manual para pruebas
 
 jobs:
