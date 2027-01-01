@@ -36,6 +36,13 @@ for (const [t, nombre, ticker] of SI_SON_MOTIVO) {
   assert.ok(nota(t, nombre, ticker).catalizador >= MINIMO, `sí es un motivo: «${t}»`);
 }
 
+// Un resumen de varias empresas trae la palabra catalizadora pero no dice de quién: no llega al
+// listón de especificidad (8), aunque nombre el ticker y sea de hoy.
+const resumen = nota("Wall Street Wrap: Analysts Back SPCX, SHOP and ANT– GEV, PANW, PEP Draw Downgrades", "Palo Alto Networks", "PANW");
+assert.ok(resumen.total < 8, `un resumen de varias empresas no es el motivo de ninguna (total ${resumen.total})`);
+const concreto = nota("Palo Alto Networks downgraded to neutral at Goldman Sachs", "Palo Alto Networks", "PANW");
+assert.ok(concreto.catalizador >= MINIMO && concreto.total >= 8, "la rebaja contada en un titular propio sí es un motivo");
+
 // Una noticia que no nombra a la empresa nunca puntúa, diga lo que diga.
 assert.equal(mencionaEmpresa("ATRenew reports record quarterly results", { nombre: "Saipem", ticker: "SPM" }), false);
 assert.equal(nota("ATRenew reports record quarterly results", "Saipem", "SPM").total, -Infinity);

@@ -71,6 +71,10 @@ const GENERICOS = [
   /\b(here'?s why|3 (things|reasons)|\d+ stocks?|why did|what to know)\b/i,
   /\b(zacks|motley fool|should you buy|is it too late)\b/i,
   /\b(market outlook|sector report|industry report|market size|cagr)\b/i,
+  // Resúmenes de varias empresas (1-ene-2027): "Wall Street Wrap: Analysts Back SPCX, SHOP and
+  // ANT – GEV, PANW, PEP Draw Downgrades" trae la palabra catalizadora, pero no se puede saber a
+  // cuál de los seis valores se refiere: para SHOP diría justo lo contrario de lo que pasó.
+  /\b(wall street wrap|analyst (?:calls|wrap|roundup)|top analyst calls|round-?up)\b/i,
 ];
 
 function limpiar(t) {
