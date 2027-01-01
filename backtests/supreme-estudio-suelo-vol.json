@@ -1,0 +1,283 @@
+{
+ "ranAt": "2027-01-01T03:46:36.109Z",
+ "campeon": "b200_r21_h1.1",
+ "datos": {
+  "desde": "2017-12-14",
+  "hasta": "2026-12-31",
+  "tickers": 601
+ },
+ "fases": [
+  240,
+  244,
+  248,
+  252,
+  256
+ ],
+ "actual": [
+  {
+   "volFloor": 0.02,
+   "from": 240,
+   "desde": "2017-12-14",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 39.5,
+   "maxDD": 33.5,
+   "mar": 1.18,
+   "sharpe": 1.19,
+   "tradesYr": 48,
+   "sub": [
+    52.1,
+    8.9,
+    63.7
+   ]
+  },
+  {
+   "volFloor": 0.02,
+   "from": 244,
+   "desde": "2017-12-20",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 44.2,
+   "maxDD": 35.9,
+   "mar": 1.23,
+   "sharpe": 1.3,
+   "tradesYr": 49,
+   "sub": [
+    51.2,
+    2.3,
+    93.9
+   ]
+  },
+  {
+   "volFloor": 0.02,
+   "from": 248,
+   "desde": "2017-12-27",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 36.2,
+   "maxDD": 30.3,
+   "mar": 1.2,
+   "sharpe": 1.15,
+   "tradesYr": 47,
+   "sub": [
+    42.3,
+    4.7,
+    69.9
+   ]
+  },
+  {
+   "volFloor": 0.02,
+   "from": 252,
+   "desde": "2018-01-03",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 46.4,
+   "maxDD": 32.8,
+   "mar": 1.41,
+   "sharpe": 1.34,
+   "tradesYr": 47,
+   "sub": [
+    56.9,
+    15.7,
+    72.8
+   ]
+  },
+  {
+   "volFloor": 0.02,
+   "from": 256,
+   "desde": "2018-01-09",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 42.7,
+   "maxDD": 38,
+   "mar": 1.12,
+   "sharpe": 1.27,
+   "tradesYr": 47,
+   "sub": [
+    55.7,
+    -3.5,
+    93.6
+   ]
+  }
+ ],
+ "suelo8": [
+  {
+   "volFloor": 0.08,
+   "from": 240,
+   "desde": "2017-12-14",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 37.1,
+   "maxDD": 33.5,
+   "mar": 1.11,
+   "sharpe": 1.13,
+   "tradesYr": 48,
+   "sub": [
+    52.1,
+    8.9,
+    55.4
+   ]
+  },
+  {
+   "volFloor": 0.08,
+   "from": 244,
+   "desde": "2017-12-20",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 41.4,
+   "maxDD": 35.9,
+   "mar": 1.15,
+   "sharpe": 1.23,
+   "tradesYr": 49,
+   "sub": [
+    51.2,
+    2.3,
+    82.9
+   ]
+  },
+  {
+   "volFloor": 0.08,
+   "from": 248,
+   "desde": "2017-12-27",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 34.3,
+   "maxDD": 34.6,
+   "mar": 0.99,
+   "sharpe": 1.1,
+   "tradesYr": 47,
+   "sub": [
+    42.3,
+    4.7,
+    62.6
+   ]
+  },
+  {
+   "volFloor": 0.08,
+   "from": 252,
+   "desde": "2018-01-03",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 43.4,
+   "maxDD": 42.4,
+   "mar": 1.02,
+   "sharpe": 1.27,
+   "tradesYr": 47,
+   "sub": [
+    56.9,
+    15.7,
+    62.6
+   ]
+  },
+  {
+   "volFloor": 0.08,
+   "from": 256,
+   "desde": "2018-01-09",
+   "hasta": "2026-12-31",
+   "tickers": 601,
+   "cagr": 39.5,
+   "maxDD": 38,
+   "mar": 1.04,
+   "sharpe": 1.19,
+   "tradesYr": 47,
+   "sub": [
+    55.7,
+    -3.5,
+    80.8
+   ]
+  }
+ ],
+ "medias": {
+  "actual": {
+   "cagr": 41.8,
+   "maxDD": 34.1,
+   "mar": 1.2280000000000002
+  },
+  "suelo8": {
+   "cagr": 39.14,
+   "maxDD": 36.88,
+   "mar": 1.0619999999999998
+  }
+ },
+ "gates": {
+  "S1": false,
+  "S2": false,
+  "S3": false
+ },
+ "pasa": false,
+ "recuento": {
+  "diasValor": 260,
+  "valores": [
+   "ITRK.LSE",
+   "NXPI.US",
+   "SCMN.SW",
+   "VRT.US",
+   "XOM.US"
+  ],
+  "entradas": [
+   {
+    "fecha": "2026-09-09",
+    "sym": "ITRK.LSE",
+    "vol": 0.0551,
+    "peso": 0.282,
+    "ret21": 0.0068
+   },
+   {
+    "fecha": "2026-09-15",
+    "sym": "ITRK.LSE",
+    "vol": 0.0376,
+    "peso": 0.391,
+    "ret21": 0.0085
+   },
+   {
+    "fecha": "2026-09-17",
+    "sym": "ITRK.LSE",
+    "vol": 0.023,
+    "peso": 0.5,
+    "ret21": 0.0137
+   },
+   {
+    "fecha": "2026-09-21",
+    "sym": "ITRK.LSE",
+    "vol": 0.0245,
+    "peso": 0.272,
+    "ret21": 0.0077
+   },
+   {
+    "fecha": "2026-09-28",
+    "sym": "ITRK.LSE",
+    "vol": 0.0236,
+    "peso": 0.419,
+    "ret21": 0.0077
+   },
+   {
+    "fecha": "2026-10-02",
+    "sym": "ITRK.LSE",
+    "vol": 0.0234,
+    "peso": 0.525,
+    "ret21": 0.0102
+   },
+   {
+    "fecha": "2026-10-16",
+    "sym": "ITRK.LSE",
+    "vol": 0.0236,
+    "peso": 0.5,
+    "ret21": 0.0042
+   },
+   {
+    "fecha": "2026-11-25",
+    "sym": "ITRK.LSE",
+    "vol": 0.0303,
+    "peso": 0.15,
+    "ret21": 0.0051
+   },
+   {
+    "fecha": "2026-12-17",
+    "sym": "ITRK.LSE",
+    "vol": 0.0289,
+    "peso": 0.15,
+    "ret21": -0.0017
+   }
+  ]
+ }
+}

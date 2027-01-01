@@ -26,11 +26,12 @@ const MAX_HEADLINE = 150;
 /** Palabras que suelen SER el motivo del movimiento, con su peso. */
 const CATALIZADORES = [
   [/\b(phase\s*3|phase\s*iii|fase\s*3)\b/i, 6],
-  [/\b(fda|ema|approval|approved|aprobaci[oó]n|autoriza)\b/i, 6],
+  [/\b(fda|ema|approval|approve[sd]?|aprobaci[oó]n|autoriza)\b/i, 6],
   [/\b(trial|ensayo|study results|topline|breakthrough|hito)\b/i, 5],
   [/\b(earnings|results|resultados|revenue|beats?|misses?|guidance|previsiones|outlook)\b/i, 5],
-  [/\b(merger|acquisition|acquire|takeover|buyout|fusi[oó]n|adquisici[oó]n|opa)\b/i, 6],
-  [/\b(upgrade|downgrade|price target|precio objetivo|initiated coverage|raises?|cuts?)\b/i, 4],
+  [/\b(merger|acquisition|acquire[sd]?|acquiring|takeover|buyout|fusi[oó]n|adquisici[oó]n|opa)\b/i, 6],
+  // 1-ene-2027: las formas en pasado no casaban ("downgraded by Morgan Stanley" no era un motivo).
+  [/\b(upgrade[sd]?|downgrade[sd]?|price target|precio objetivo|initiated coverage|raises?|cuts?)\b/i, 4],
   [/\b(contract|deal|partnership|acuerdo|contrato|adjudica)\b/i, 3],
   [/\b(lawsuit|recall|investigation|probe|demanda|fraude|bankruptcy|concurso)\b/i, 5],
   [/\b(dividend|buyback|split|recompra|dividendo)\b/i, 3],
@@ -53,6 +54,14 @@ const AGENDA_U_OPINION = [
   // Last Earnings Report?", "Earnings Estimates Rising for NetApp (NTAP): Will It Gain?").
   /\bsince (?:the |its )?last earnings report\b/i,
   /\b(can it continue|will it continue|will it gain|earnings estimates? (?:rising|moving))\b/i,
+  // Preguntas y opiniones de terceros (vistas en producción el 1-ene-2027 en DELL, AMD y PANW).
+  // Un titular que termina en "?" plantea un análisis, no cuenta un hecho: "Is Dell Technologies
+  // (DELL) Fully Valued Following Strong Results…?" colaba por "results" y "CBRS Hyperscaler
+  // Deals…: Can It Beat AMD & INTC?" por "beat" (y además habla de OTRA empresa). "Bill Ackman
+  // Warns of … That's Great News for Palo Alto" colaba por "warns": es la opinión de quien escribe.
+  /\?\s*["”’']?\s*$/,
+  /\b(?:fully|fairly|over|under)[- ]?valued\b/i,
+  /\b(?:great|good|bad|terrible|big) news for\b/i,
 ];
 
 /** Titulares que NO explican nada de este ticker en particular. */
