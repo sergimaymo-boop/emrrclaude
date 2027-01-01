@@ -28,6 +28,16 @@ const OUT_DIR = path.join(process.cwd(), "backtests");
 const N_POS = 2;
 const LB_LONG = 189, LB_SKIP = 42, VOL_W = 63;
 const COST = 20 / 1e4;
+// MODO ESTUDIO (1-ene-2027). Sin estas variables de entorno el script hace EXACTAMENTE lo de
+// siempre. SUPREME_VOL_FLOOR = suelo de volatilidad para ser elegible (0,02 = el del motor);
+// SUPREME_FROM = sesión de arranque (240); SUPREME_ESTUDIO=1 → simula SOLO el campeón, imprime
+// una línea "ESTUDIO_JSON {…}" y sale SIN veredicto, SIN informe y SIN tocar el estado de
+// persistencia (no cuenta como una recalibración). Lo usa scripts/supreme-estudio-suelo-vol.mjs.
+const VOL_FLOOR = Number(process.env.SUPREME_VOL_FLOOR ?? 0.02);
+const SIM_FROM = Number(process.env.SUPREME_FROM ?? 240);
+const MODO_ESTUDIO = process.env.SUPREME_ESTUDIO === "1";
+const UMBRAL_BAJA_VOL = 0.08;
+const bajaVol = { diasValor: 0, valores: new Set(), entradas: [] };
 
 // Campeón vigente (debe coincidir con OPTIMAL_SUPREME_CALIBRATION) + retadores fuertes
 // de los sweeps 1-4. Grid deliberadamente PEQUEÑO: re-validar, no re-explorar.
@@ -107,6 +117,7 @@ for (const f of fetched) {
   const lr = new Array(n).fill(0); for (let i = 1; i < n; i++) lr[i] = Math.log(closes[i] / closes[i - 1]);
   const mClose = new Array(D).fill(null), mHigh = new Array(D).fill(null), mLow = new Array(D).fill(null);
   const mRaw = new Array(D).fill(null), mAtr = new Array(D).fill(null), mR2 = new Array(D).fill(null);
+  const mVol = new Array(D).fill(null);
   for (let bi = 0; bi < n; bi++) {
     const mi = dateIdx.get(bars[bi].date); if (mi === undefined) continue;
     mClose[mi] = closes[bi]; mHigh[mi] = highs[bi]; mLow[mi] = lows[bi]; mAtr[mi] = atrPct[bi];
@@ -119,14 +130,16 @@ for (const f of fetched) {
     let s2 = 0; for (let k = bi - VOL_W + 1; k <= bi; k++) s2 += lr[k] * lr[k];
     const vol63 = Math.sqrt((s2 / VOL_W) * 252);
     const align = (last > e20[bi] ? 1 : 0) + (e20[bi] > e50[bi] ? 1 : 0) + (e50[bi] > e200[bi] ? 1 : 0);
-    if (!(retLong > 0 && align >= 2 && vol63 > 0.02 && vol63 < 2.5)) continue;
+    if (!(retLong > 0 && align >= 2 && vol63 > VOL_FLOOR && vol63 < 2.5)) continue;
     const riskAdjMom = (retLong - retSkip) / vol63;
     const rsLong = clamp(retLong - spyRetLong[mi], -0.5, 0.5);
     const raw = riskAdjMom * (1 + 0.5 * rsLong) * (0.85 + 0.05 * align);
     if (!(raw > 0)) continue;
     mRaw[mi] = raw; mR2[mi] = r2Log(closes, bi - 59, bi + 1);
+    mVol[mi] = vol63;
+    if (vol63 < UMBRAL_BAJA_VOL) { bajaVol.diasValor++; bajaVol.valores.add(f.sym); }
   }
-  T.push({ sym: f.sym, close: mClose, high: mHigh, low: mLow, raw: mRaw, atr: mAtr, r2: mR2 });
+  T.push({ sym: f.sym, close: mClose, high: mHigh, low: mLow, raw: mRaw, atr: mAtr, r2: mR2, vol: mVol });
 }
 console.log(`Tickers: ${T.length}\n`);
 
@@ -157,8 +170,15 @@ function exposureAt(i, regimeType) {
 }
 
 function simulate({ rebal, hyst, regime }) {
-  const FROM = 240, TO = D - 1;
+  const FROM = SIM_FROM, TO = D - 1;
   let equity = 1;
+  // solo informa (modo estudio): entradas en valores con volatilidad < 8% y qué hicieron después
+  const anota = (ti, i, w) => {
+    const tk = T[ti];
+    if (!MODO_ESTUDIO || tk.vol[i] == null || tk.vol[i] >= UMBRAL_BAJA_VOL) return;
+    let j = Math.min(TO, i + 21); while (j > i && tk.close[j] == null) j--;
+    bajaVol.entradas.push({ fecha: spyDates[i], sym: tk.sym, vol: +tk.vol[i].toFixed(4), peso: +w.toFixed(3), ret21: tk.close[j] != null && tk.close[i] ? +(tk.close[j] / tk.close[i] - 1).toFixed(4) : null });
+  };
   const curve = new Array(TO + 1).fill(null); curve[FROM] = 1;
   const dailyPort = [];
   let slots = [];
@@ -202,6 +222,7 @@ function simulate({ rebal, hyst, regime }) {
         const { ti } = cands[ci++];
         const tk = T[ti];
         slots.push({ ti, peak: tk.close[i], stopDist: bandMult(tk.atr[i], tk.r2[i] ?? 0.5) * tk.atr[i], w: wPer });
+        anota(ti, i, wPer);
         equity *= (1 - COST * wPer); trades++;
       }
     }
@@ -222,6 +243,7 @@ function simulate({ rebal, hyst, regime }) {
             equity *= (1 - COST * h.w); trades++;
             const tk = T[best.ti];
             slots[s] = { ti: best.ti, peak: tk.close[i], stopDist: bandMult(tk.atr[i], tk.r2[i] ?? 0.5) * tk.atr[i], w: h.w };
+            anota(best.ti, i, h.w);
             equity *= (1 - COST * h.w); trades++;
             ai++;
           }
@@ -257,6 +279,12 @@ function simulate({ rebal, hyst, regime }) {
   };
 }
 
+if (MODO_ESTUDIO) {
+  const r = simulate(GRID.find((c) => c.key === CHAMPION_KEY));
+  console.log("ESTUDIO_JSON " + JSON.stringify({ volFloor: VOL_FLOOR, from: SIM_FROM, desde: spyDates[SIM_FROM], hasta: spyDates[D - 1], tickers: T.length, ...r,
+    bajaVol: { diasValor: bajaVol.diasValor, valores: [...bajaVol.valores].sort(), entradas: bajaVol.entradas } }));
+  process.exit(0);
+}
 console.log("Re-validación del campeón vs retadores…\n");
 const results = {};
 for (const cfg of GRID) {
