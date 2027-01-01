@@ -99,4 +99,20 @@ assert.equal(b.r.body.spyBullish, true, "sin serie profunda decide con la de 1 a
 assert.equal(fixture.kv.store.get("optimal2026_v1").regime, "RISK_ON");
 assert.deepEqual(b.r.body.sessionDates, ESPERADA);
 
+// ── 4: el histórico (oscilador McClellan y aciertos) guarda UN registro por sesión ──
+// Dos scans completos de la misma sesión (a y b) no pueden dejar dos registros; y un registro
+// antiguo sin sesión, calculado el mismo día, también se sustituye. Uno de otra sesión se queda.
+const hist = fixture.kv.store.get("market_breadth_history_v1");
+assert.ok(Array.isArray(hist) && hist.length === 1, `un solo registro tras dos scans de la misma sesión (hay ${hist?.length})`);
+assert.equal(hist[0].session, ESPERADA.usa, "el registro dice de qué sesión es");
+fixture.kv.store.set("market_breadth_history_v1", [
+  { timestampUtc: "2026-06-03T21:31:00.000Z", session: "2026-06-03", adNet: 5, score: 50 },
+  { timestampUtc: "2026-06-06T01:57:00.000Z", adNet: 40, score: 60 },      // antiguo, sin sesión, mismo día UTC que el reloj congelado
+  { timestampUtc: "2026-06-06T03:16:00.000Z", adNet: 41, score: 61 },      // ídem (scan repetido)
+]);
+const c = await scanCompleto();
+assert.equal(c.r.body.isFinal, true);
+const hist2 = fixture.kv.store.get("market_breadth_history_v1");
+assert.deepEqual(hist2.map((h) => h.session ?? "sin"), ["2026-06-03", ESPERADA.usa], "los repetidos del día se sustituyen; la sesión anterior se conserva");
+
 console.log("Breadth validation OK: amplitud y Optimal publican la sesión de sus cierres y deciden el régimen con la media de 200 calentada.");

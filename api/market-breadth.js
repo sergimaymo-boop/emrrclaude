@@ -492,8 +492,15 @@ async function finalizeAndPersist(agg, scanStartedAtUtc, activeMarkets, universe
   // El régimen de Supreme se decide con la serie calentada (la misma definición que su backtest:
   // EMA200 sobre todo el histórico), no con la de 1 año.
   await persistOptimal2026(topO26, scanStartedAtUtc, activeMarkets, universeCount, regimeBars ?? spyBars, spyBullish, analizados, sessionDates).catch(() => {});
-  const history = (await kvGet(HISTORY_KEY).catch(() => null)) ?? [];
-  const adNetSeries = Array.isArray(history) ? history.map((h) => h.adNet).filter((v) => Number.isFinite(v)) : [];
+  // UN REGISTRO POR SESIÓN (1-ene-2027). El histórico alimenta el oscilador McClellan y el
+  // contraste de aciertos: debe tener una entrada por sesión de mercado. Antes cada cálculo
+  // añadía la suya, así que repetir el scan el mismo día (o un cron que corre de madrugada con
+  // los cierres de la víspera) metía la misma sesión varias veces y movía el oscilador. Ahora
+  // los registros finales de ESTA misma sesión se sustituyen por el nuevo. Los registros
+  // antiguos, que no guardaban la sesión, se comparan por el día UTC en que se calcularon.
+  const historyRaw = (await kvGet(HISTORY_KEY).catch(() => null)) ?? [];
+  const history = dropSameSessionTail(Array.isArray(historyRaw) ? historyRaw : [], sessionDates.usa, new Date().toISOString());
+  const adNetSeries = history.map((h) => h.adNet).filter((v) => Number.isFinite(v));
   const weights = await loadWeights();
 
   const verdict = computeBreadthVerdict(agg, { spyBullish, adNetSeries, weights });
@@ -536,7 +543,7 @@ async function finalizeAndPersist(agg, scanStartedAtUtc, activeMarkets, universe
   // oscilador McClellan y descuadraba el emparejamiento forward del feedback (3ª/4ª auditoría).
   if (!intraday && !verdict.insufficientSample) {
     const record = {
-      timestampUtc: cachedAtUtc, score: verdict.score, verdict: verdict.verdict,
+      timestampUtc: cachedAtUtc, session: sessionDates.usa ?? null, score: verdict.score, verdict: verdict.verdict,
       adNet: verdict.adNet, pctAboveMA50: verdict.indicators.pctAboveMA50,
       distributionPct: verdict.indicators.distributionPct, spyClose,
       universeCount, activeMarkets,
@@ -546,6 +553,20 @@ async function finalizeAndPersist(agg, scanStartedAtUtc, activeMarkets, universe
   }
 
   return payload;
+}
+
+function dropSameSessionTail(history, session, nowIso) {
+  const out = history.slice();
+  const dia = String(nowIso).slice(0, 10);
+  while (out.length) {
+    const u = out[out.length - 1];
+    const misma = u?.session != null
+      ? (session != null && u.session === session)
+      : (typeof u?.timestampUtc === "string" && u.timestampUtc.slice(0, 10) === dia);
+    if (!misma) break;
+    out.pop();
+  }
+  return out;
 }
 
 // ─── start ──────────────────────────────────────────────────────────────────
