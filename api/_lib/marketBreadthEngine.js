@@ -265,7 +265,11 @@ export function computeBreadthVerdict(agg, opts = {}) {
     label: verdict === "UNKNOWN" ? "Sin datos suficientes — proveedores no disponibles"
       : verdict === "BULLISH" ? "Favorable — sesgo alcista (~1-2 meses)"
       : verdict === "DETERIORATING" ? "Neutral — amplitud en zona media"
-      : "Riesgo de corrección — sobrecompra (~1-2 meses)",
+      // 1-ene-2027: «sobrecompra» solo se dice cuando los datos la muestran (≥75% de valores sobre
+      // su media de 50, el mismo umbral que la alerta). El 31-dic-2026 el rótulo decía «sobrecompra»
+      // con un 56% y el S&P bajo su media de 200.
+      : pctAboveMA50 >= 75 ? "Riesgo de corrección — sobrecompra (~1-2 meses)"
+      : "Riesgo de corrección (~1-2 meses)",
     indicators: {
       pctAboveMA50: round1(pctAboveMA50),
       pctAboveMA200: round1(pctAboveMA200),
